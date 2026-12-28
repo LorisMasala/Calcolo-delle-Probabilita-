@@ -1,0 +1,524 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc,positioning}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\theoremstyle{definition}
+\newtheorem{oss}{Osservazione}[section]
+\newtheorem{defi}{Definizione}[section]
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\vecq}{\mathbf{q}}
+\newcommand{\vecm}{\mathbf{m}}
+\newcommand{\vecl}{\mathbf{l}}
+\newcommand{\vecx}{\mathbf{x}}
+\newcommand{\vecv}{\mathbf{v}}
+\newcommand{\vecJ}{\mathbf{J}}
+\newcommand{\avg}[1]{\left\langle #1 \right\rangle}
+
+\title{%
+  {\small\textsc{Sapienza Università di Roma} --- \textsc{Facoltà di Scienze Matematiche, Fisiche e Naturali}}\\[0.15em]
+  {\footnotesize\textsc{Dipartimento di Fisica --- Calcolo delle Probabilità}}\\[0.5em]
+  \textbf{Funzioni Generatrici, Reazioni a Catena, Eventi Ricorrenti e Catene di Markov}\\
+  \large Appunti delle lezioni revisionati in \LaTeX
+}
+\author{}
+\date{Anno 2026-2027}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Funzioni generatrici}
+% =========================================================================
+
+Sia $\{f_n\}_{n\ge 0}$ una successione in $\mathbb{R}_{\ge 0}$ di crescita al più esponenziale, ossia tale che esistano costanti $C, K > 0$ con $f_n \le C K^n$ per ogni $n \in \mathbb{N}_0$. Si definisce \textbf{funzione generatrice} la serie di potenze
+\begin{equation}
+  F(s) := \sum_{n=0}^{\infty} f_n\, s^n, \qquad s \in \mathbb{C}.
+\end{equation}
+Per il criterio di Cauchy--Hadamard, il raggio di convergenza $R \in [0,+\infty]$ soddisfa
+\begin{equation}
+  \frac{1}{R} = \limsup_{n\to\infty} f_n^{1/n} \le K \implies R \ge \frac{1}{K} > 0.
+\end{equation}
+Pertanto $F$ è olomorfa nel disco aperto $D_R = \{s \in \mathbb{C} : |s| < R\}$ e converge assolutamente e uniformemente su ogni sottoinsieme compatto di $D_R$ (in particolare su ogni disco chiuso $\overline{D_r} = \{s \in \mathbb{C} : |s| \le r\}$ con $0 \le r < R$, per il criterio di Weierstrass).
+
+Se inoltre vale la condizione di normalizzazione $\sum_{n=0}^{\infty} f_n = 1$ (che implica $f_n \to 0$, dunque $f_n \le C$ per una opportuna costante $C > 0$, e in particolare $R \ge 1$):
+\begin{itemize}
+  \item per $s \in [0,1]$ reale, la maggiorazione $|f_n s^n| \le f_n$ garantisce convergenza assoluta e uniforme di $F$ su tutto l'intervallo chiuso $[0,1]$;
+  \item in campo complesso, $F$ converge assolutamente su $\mathbb{D} = \{s \in \mathbb{C} : |s| < 1\}$ e, per il \textbf{teorema di Abel}, è continua sul bordo in $s = 1$ nel senso del limite radiale (e più in generale angolare):
+  \begin{equation}
+    \lim_{s \to 1^-} F(s) = \sum_{n=0}^{\infty} f_n = 1.
+  \end{equation}
+\end{itemize}
+\subsection{Momenti, trasformate e ricostruzione dei coefficienti}
+Per una variabile aleatoria discreta con distribuzione $\{p_n\}_{n\ge 0}$ e normalizzazione $P(1) = \sum_n p_n = 1$, derivando rispetto a $s$ e valutando in $s=1$:
+\begin{align}
+  P'(1) &= \left.\sum_{n=1}^{\infty} n p_n s^{n-1}\right|_{s=1} = \sum_{n=1}^{\infty} n p_n = \avg{n}, \\
+  P''(1) &= \left.\sum_{n=2}^{\infty} n(n-1) p_n s^{n-2}\right|_{s=1} = \avg{n(n-1)} = \avg{n^2} - \avg{n}
+\end{align}
+Ne segue la varianza:
+\begin{equation}
+  \sigma^2 = \avg{n^2} - \avg{n}^2 = F''(1) + F'(1) - \bigl[F'(1)\bigr]^2 = F''(1) + F'(1)\bigl[1 - F'(1)\bigr]
+\end{equation}
+
+Data $P(s)$, i coefficienti si ricostruiscono tramite sviluppo in $s=0$ oppure tramite inversione integrale:
+\begin{equation}
+  p_n = \left.\frac{1}{n!}\frac{\dd^n P(s)}{\dd s^n}\right|_{s=0}
+  = \int_0^{2\pi} \frac{\dd\varphi}{2\pi}\, P(\ee^{\ii\varphi})\,\ee^{-\ii n\varphi}
+  = \frac{1}{2\pi\ii}\oint \frac{\dd s}{s^{n+1}}\, F(s)
+\end{equation}
+
+\begin{oss}[Legame con Fourier e Laplace]
+Su un reticolo 1D, la funzione generatrice è legata alla trasformata di Fourier discreta $\tilde{P}(q) \equiv P(\ee^{\ii q}) = \sum_{n=0}^{\infty} p(n)\,\ee^{\ii qn}$ (con $\avg{x^k} = (-\ii)^k \left.\frac{\dd^k \tilde{P}(q)}{\dd q^k}\right|_{q=0}$ nel limite continuo) e, per $s = \ee^{-h}$ con $h \in [0,+\infty)$, alla trasformata di Laplace $\hat{P}(h) \equiv P(\ee^{-h}) = \int_{-\infty}^{+\infty}\dd x\,p(x)\,\ee^{-hx}$ (con $\avg{x^k} = (-1)^k \left.\frac{\dd^k \hat{P}(h)}{\dd h^k}\right|_{h=0}$).
+\end{oss}
+
+\subsection{Somma di variabili indipendenti e teorema della probabilità composta}
+Una distribuzione discreta può essere scritta come densità $p(x) = \sum_n p_n \delta(x-n)$, così che la funzione generatrice coincide con $\avg{s^X} = \int\dd x\,p(x)\,s^x = \sum_n p_n s^n$[cite: 76]. Se $X_1,\dots,X_N$ sono indipendenti, la somma $Z = \sum_{i=1}^N X_i$ ha distribuzione
+\begin{equation}
+  p_Z(z) = \int \dd x_1\cdots\dd x_N \left(\prod_{i=1}^N p_{X_i}(x_i)\right) \delta\!\left(z - \sum_{i=1}^N x_i\right)
+\end{equation}
+Calcoliamo la funzione generatrice di $Z$ tramite la definizione $\avg{s^Z} = \int \dd z\, p_Z(z)\, s^z$, scambiando l'ordine di integrazione e usando le proprietà della delta di Dirac:
+\begin{align}
+  F_Z(s)
+  &= \int \dd z\, s^z \int \dd x_1\cdots\dd x_N \left(\prod_{i=1}^N p_{X_i}(x_i)\right) \delta\!\left(z - \sum_{i=1}^N x_i\right) \nonumber\\
+  &= \int \dd x_1\cdots\dd x_N \left(\prod_{i=1}^N p_{X_i}(x_i)\right) \int \dd z\, s^z\, \delta\!\left(z - \sum_{i=1}^N x_i\right) \nonumber\\
+  &= \int \dd x_1\cdots\dd x_N \left(\prod_{i=1}^N p_{X_i}(x_i)\right) s^{\sum_{i=1}^N x_i} \nonumber\\
+  &= \int \dd x_1\cdots\dd x_N \prod_{i=1}^N \Bigl[p_{X_i}(x_i)\, s^{x_i}\Bigr] \nonumber\\
+  &= \prod_{i=1}^N \left[\int \dd x_i\, p_{X_i}(x_i)\, s^{x_i}\right]
+   = \prod_{i=1}^N F_{X_i}(s)
+\end{align}
+
+\paragraph{Esempi e applicazioni.}
+\begin{itemize}
+  \item \textbf{Dadi non equi:} per tre dadi con distribuzioni $p_i, q_i, t_i$ ($i=1,\dots,6$), la somma $Z = X_1+X_2+X_3$ ha funzione generatrice $F(s) = \left(\sum_{i=1}^6 p_i s^i\right)\left(\sum_{i=1}^6 q_i s^i\right)\left(\sum_{i=1}^6 t_i s^i\right)$, da cui $P(Z=3) = p_1 q_1 t_1$ e $P(Z=4) = p_2 q_1 t_1 + p_1 q_2 t_1 + p_1 q_1 t_2$.
+  \item \textbf{Successione di Fibonacci:} con $f_{n+1} = f_n + f_{n-1}$ ($n\ge 1$) e $f_0 = f_1 = 1$, si ottiene $F(s)(1-s-s^2) = 1$, cioè $F(s) = \frac{1}{1-s-s^2}$. Scomponendo in fratti semplici con il rapporto aureo $\phi = \frac{1+\sqrt{5}}{2}$,
+  \begin{equation}
+    F(s) = \frac{1}{\sqrt{5}}\left[\frac{\phi}{1-\phi s} + \frac{\phi^{-1}}{1+\phi^{-1}s}\right]
+    = \frac{1}{\sqrt{5}}\left[\phi\sum_{n\ge 0}(\phi s)^n + \phi^{-1}\sum_{n\ge 0}(-\phi^{-1} s)^n\right],
+  \end{equation}
+  si ricava $f_n = \frac{1}{\sqrt{5}}\bigl[\phi^{n+1} - (-\phi^{-1})^{n+1}\bigr] \sim \frac{1}{\sqrt{5}}\phi^{n+1}$ e $\lim_{n\to\infty}\frac{f_{n+1}}{f_n} = \phi$.
+  \item \textbf{Distribuzione geometrica modificata:} per $P(x) = 2^{-(x+1)}$ ($x\ge 0$), $P(s) = \sum_{x=0}^\infty 2^{-(x+1)} s^x = \frac{1/2}{1 - s/2} = \frac{1}{2-s}$, con $P(1) = 1$.
+  \item \textbf{Parità in prove di Bernoulli:} la probabilità $a_n$ di avere un numero pari di successi soddisfa $a_n = p(1-a_{n-1}) + (1-p)a_{n-1}$, con funzione generatrice $A(s) = \frac{1-(1-p)s}{(1-s)[1-(1-2p)s]}$ e coefficienti $a_n = \frac{1}{2}\bigl[1+(1-2p)^n\bigr]$.
+\end{itemize}
+
+\paragraph{Teorema della probabilità composta.}
+Sia $Z = \sum_{i=1}^M x_i$ con $x_i$ i.i.d.\ distribuite con probabilità $p(x)$ e funzione generatrice $P(s) = \sum_{k=0}^\infty p(k)\,s^k$, e $M$ aleatoria con distribuzione $q(m)$ e funzione generatrice $Q(s) = \sum_{m=0}^\infty q(m)\,s^m$. Fissato $M = m$, la funzione generatrice condizionata fattorizza per indipendenza:
+\begin{equation}
+  P_m(s) := \sum_{z=0}^{\infty} p(z \mid m)\, s^z
+  = \avg{s^{\sum_{i=1}^m x_i}}_{x_i}
+  = \prod_{i=1}^{m} \avg{s^{x_i}}_{x_i}
+  = \bigl[P(s)\bigr]^m.
+\end{equation}
+Sviluppando la distribuzione marginale $r(z) = \sum_{m=0}^{\infty} p(z \mid m)\, q(m)$ e scambiando l'ordine delle somme, la funzione generatrice $R(s)$ di $Z$ è la composizione
+\begin{align}
+  R(s)
+  &= \sum_{z=0}^{\infty} r(z)\, s^z
+   = \sum_{z=0}^{\infty} \left(\sum_{m=0}^{\infty} p(z \mid m)\, q(m)\right) s^z \nonumber\\
+  &= \sum_{m=0}^{\infty} q(m) \sum_{z=0}^{\infty} p(z \mid m)\, s^z
+   = \sum_{m=0}^{\infty} q(m)\bigl[P(s)\bigr]^m
+   = Q\bigl(P(s)\bigr)
+\end{align}
+La composizione è ben definita su $|s| \le 1$ perché $|P(s)| \le P(1) = 1$ (per $p(k) \ge 0$ e $\sum_k p(k) = 1$), dunque il punto $P(s)$ cade nel disco di convergenza di $Q$.
+\paragraph{Esempio: controllo periodico di email.}
+Il signor X controlla le email ogni minuto con probabilità $p$ (tempo $T$ al primo controllo: geometrica $g_t = p(1-p)^{t-1}$ per $t \ge 1$, con funzione generatrice $G(s) = \frac{p s}{1-(1-p)s}$), mentre in ciascun minuto arrivano $X_i \sim \mathrm{Poisson}(\lambda)$ messaggi con funzione generatrice $F(s) = \ee^{-\lambda(1-s)}$. Per il teorema della probabilità composta, il numero totale di messaggi accumulati al primo controllo, $S_T = \sum_{i=1}^T X_i$, ha funzione generatrice
+\begin{equation}
+  H(s) = G\bigl(F(s)\bigr) = \frac{p\,\ee^{-\lambda(1-s)}}{1-(1-p)\ee^{-\lambda(1-s)}}.
+\end{equation}
+Casi limite: per $p \to 1$ si riduce a $H(s) = \ee^{-\lambda(1-s)}$ (controllo a ogni minuto, distribuzione di Poisson), mentre per $\lambda \to 0^+$ si ha $H(s) = 1$. La probabilità di non trovare alcuna email al prossimo controllo è
+\begin{equation}
+  H(0) = \frac{p\,\ee^{-\lambda}}{1-(1-p)\ee^{-\lambda}},
+\end{equation}
+e il valore atteso è $\avg{S_T} = H'(1) = G'\bigl(F(1)\bigr)\,F'(1) = \frac{\lambda}{p}$. Poiché $\lambda$ è il numero medio di messaggi al minuto, si interpreta $1/p$ come il numero medio di minuti tra controlli successivi.
+
+\section{Reazioni a catena (processi di ramificazione di Galton--Watson)}
+
+In un processo di ramificazione (Galton--Watson, $\sim 1870$), l'evoluzione del sistema a tempo discreto $k$ è descritta dal numero di individui $n(k)$, legato alla generazione precedente tramite
+\begin{equation}
+  n(k+1) = \sum_{i=1}^{n(k)} m_i(k),
+\end{equation}
+dove $m_i(k)$ indica il numero di elementi in cui si trasforma l'$i$-esimo individuo al passo $k$. Indicata con $p_k(n)$ la probabilità di avere $n$ elementi alla generazione $k$, la relativa funzione generatrice è
+\begin{equation}
+  P_k(s) = \sum_{n=0}^{\infty} p_k(n)\, s^n = p_k(0) + s\,p_k(1) + \dots,
+\end{equation}
+da cui si definiscono la probabilità di estinzione $E_k = p_k(0)$ e, per chiusura, la probabilità di sopravvivenza $S_k = 1 - E_k$.
+
+Detto $\mu_k = \sum_{n=0}^{\infty} n\,p_k(n)$ il valore medio della popolazione alla generazione $k$, il \textbf{teorema fondamentale delle reazioni a catena} stabilisce che la probabilità asintotica di sopravvivenza è nulla per $\mu_k \le 1$ e non nulla per $\mu_k > 1$, distinguendo tre regimi:
+\begin{itemize}
+  \item \textbf{Sottocritico} ($\mu_k < 1$): estinzione certa con decadimento asintotico esponenziale in $k$ ($S_k \sim \ee^{-c k}$).
+  \item \textbf{Critico} ($\mu_k = 1$): estinzione certa con decadimento a legge di potenza ($S_k \sim k^{-1}$).
+  \item \textbf{Sovracritico} ($\mu_k > 1$): sopravvivenza finita con crescita esponenziale sul ramo sopravvivente ed estinzione con probabilità $E_k < 1$.
+\end{itemize}
+
+\begin{oss}[Riferimenti al Trattatello]
+Per la dimostrazione del teorema fondamentale delle reazioni a catena si rimanda ai paragrafi~8.2.1 e~8.2.2  del \emph{Trattatello}. Nei medesimi paragrafi si trova la discussione sugli \textbf{eventi tipici e atipici}.
+\end{oss}
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Stealth,
+  node distance=1.35cm and 1.15cm,
+  ind/.style={circle,draw=blue!70!black,fill=blue!8,minimum size=0.62cm,inner sep=0pt,font=\small},
+  ext/.style={circle,draw=red!70!black,dashed,minimum size=0.62cm,inner sep=0pt,font=\small,text=red!70!black},
+  genlbl/.style={font=\small\bfseries,anchor=east}
+]
+  % Generazione k = 0
+  \node[ind] (g0) at (0,0) {$1$};
+  \node[genlbl] at (-1.1,0) {$k=0$};
+
+  % Generazione k = 1 (3 figli)
+  \node[ind] (g1a) at (2.2,1.1) {};
+  \node[ind] (g1b) at (2.2,0.0) {};
+  \node[ind] (g1c) at (2.2,-1.1) {};
+  \node[genlbl] at (-1.1,0.0) [xshift=0cm,opacity=0] {};
+  \node[font=\footnotesize,gray,anchor=south] at (2.2,1.55) {$k=1$};
+
+  \draw[->] (g0) -- (g1a);
+  \draw[->] (g0) -- (g1b);
+  \draw[->] (g0) -- (g1c);
+
+  % Generazione k = 2
+  \node[ind] (g2a) at (4.6,1.65) {};
+  \node[ind] (g2b) at (4.6,0.85) {};
+  \node[ext] (g2c) at (4.6,0.05) {$\times$};
+  \node[ind] (g2d) at (4.6,-0.75) {};
+  \node[ext] (g2e) at (4.6,-1.55) {$\times$};
+  \node[font=\footnotesize,gray,anchor=south] at (4.6,2.05) {$k=2$};
+
+  \draw[->] (g1a) -- (g2a);
+  \draw[->] (g1a) -- (g2b);
+  \draw[->] (g1b) -- (g2c);
+  \draw[->] (g1c) -- (g2d);
+  \draw[->] (g1c) -- (g2e);
+
+  % Generazione k = 3
+  \node[ind] (g3a) at (7.0,2.0) {};
+  \node[ext] (g3b) at (7.0,1.25) {$\times$};
+  \node[ind] (g3c) at (7.0,0.5) {};
+  \node[ind] (g3d) at (7.0,-0.35) {};
+  \node[ext] (g3e) at (7.0,-1.15) {$\times$};
+  \node[font=\footnotesize,gray,anchor=south] at (7.0,2.4) {$k=3$};
+
+  \draw[->] (g2a) -- (g3a);
+  \draw[->] (g2a) -- (g3b);
+  \draw[->] (g2b) -- (g3c);
+  \draw[->] (g2d) -- (g3d);
+  \draw[->] (g2d) -- (g3e);
+
+  % Etichette laterali / legenda
+  \node[anchor=west,font=\footnotesize] at (7.6,1.25) {rami attivi};
+  \node[anchor=west,font=\footnotesize,red!70!black] at (7.6,-1.15) {estinzione locale};
+\end{tikzpicture}
+\end{center}
+
+% =========================================================================
+\section{Eventi ricorrenti}
+% =========================================================================
+
+Consideriamo un evento a tempi discreti tale che se si verifica all'istante $k$, la probabilità che ricorra all'istante $n$ dipende solo da $n-k$, cioè da quanto tempo è passato dall'ultima volta che si è verificato. In tal caso parleremo di evento ricorrente\footnote{%
+Nell'ambito dei random walk, possiamo pensare alla probabilità che un walker ritorni nell'origine dopo $n$ passi. Per ulteriori esempi applicativi si rimanda alle pp.~233--234 del \emph{Trattatello}.}: 
+tecnicamente è un evento a tempi discreti e invariante per traslazione temporale: cioè $p(n) = p(n-k)$. Senza perdita di generalità possiamo porre $k=0$ e $p(0)=1$.
+
+Un evento si dice \emph{periodico} se, per esempio, può avvenire soltanto per un numero pari di passi (o più in generale per multipli di un periodo); mediante la sostituzione $n \mapsto 2n$ ci si può ricondurre alla descrizione di un evento aperiodico.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  % Asse temporale
+  \draw[->] (-0.4,0) -- (8.8,0) node[right] {$n$};
+  \foreach \x in {0,1,2,3,4,5,6,7,8} {
+    \draw (\x,-0.12) -- (\x,0.12);
+    \node[below=5pt,font=\footnotesize] at (\x,0) {$\x$};
+  }
+  % Evento iniziale in k = 0
+  \fill[blue!75!black] (0,0) circle (3.5pt);
+  \node[above=7pt,font=\footnotesize,blue!75!black] at (0,0) {$p(0)=1$};
+
+  % Primo ritorno in k = 2 (esempio periodico/ritorno)
+  \fill[teal!70!black] (2,0) circle (3.5pt);
+  \draw[->,thick,teal!70!black,dashed] (0,0.22) to[bend left=35] node[above,font=\footnotesize] {$f(2)$} (2,0.22);
+
+  % Ricorrenze successive
+  \fill[orange!85!black] (4,0) circle (3.5pt);
+  \fill[orange!85!black] (6,0) circle (3.5pt);
+  \fill[orange!85!black] (8,0) circle (3.5pt);
+  \draw[->,thick,orange!85!black] (2,0.22) to[bend left=35] node[above,font=\footnotesize] {$p(2)$} (4,0.22);
+  \draw[->,thick,orange!85!black] (4,0.22) to[bend left=35] node[above,font=\footnotesize] {$p(2)$} (6,0.22);
+  \draw[->,thick,orange!85!black] (6,0.22) to[bend left=35] node[above,font=\footnotesize] {$p(2)$} (8,0.22);
+\end{tikzpicture}
+\end{center}
+
+Sia $I_k \in \{0,1\}$ l'indicatrice del verificarsi dell'evento all'istante $k$, cosicché $\avg{I_k} = p(k)$ per $k \ge 0$. Il numero totale di ricorrenze successive all'istante iniziale è $N_{\mathrm{occ}} = \sum_{k=0}^{\infty} I_k$ e, per linearità del valore atteso, il numero medio atteso di occorrenze coincide con la somma delle $p(k)$:
+\begin{equation}
+  \avg{N_{\mathrm{occ}}} = \sum_{k=0}^{\infty} \avg{I_k} = \sum_{k=0}^{\infty} p(k).
+\end{equation}
+In generale, $p(n)$ non è una distribuzione di probabilità. La distinzione primaria si basa su tale valore medio:
+\begin{itemize}
+  \item \textbf{transiente}: $\sum_{k=0}^{\infty} p(k) < +\infty$ (numero medio di occorrenze finito);
+  \item \textbf{ritornante / persistente}: $\sum_{k=0}^{\infty} p(k) = +\infty$ (numero medio di occorrenze infinito).
+\end{itemize}
+All'interno del caso ritornante, introducendo la media di Cesàro $\lim_{N\to\infty}\frac{1}{N}\sum_{k=0}^N p(k)$ (e trascurando il caso in cui il limite non esista), si distingue tra:
+\begin{itemize}
+  \item \textbf{ritornante nullo}: limite nullo (tempo medio di primo ritorno infinito);
+  \item \textbf{ritornante non nullo / ergodico}: limite strettamente positivo (tempo medio di primo ritorno finito).
+\end{itemize}
+Nel caso di un random walk con $P(0,k) \propto k^{-D/2}$, il ritorno nell'origine è transiente per $D > 2$ e ritornante per $D \le 2$ ($D=1$ ritornante non nullo, $D=2$ ritornante nullo).
+Se l'evento avviene al tempo $k$, si definisce \textbf{probabilità di primo ritorno} al tempo $n+k$, indicata con $f(n)$, la probabilità che l'evento non si verifichi in $k+1,\dots,k+n-1$ e si verifichi in $n+k$, con $p(k)=1$ e $f(k)=0$. Ponendo $k=0$ si ha $p(0)=1$ e $f(0)=0$. Il \textbf{tempo medio di primo ritorno} è $\mu \equiv \avg{n} = \sum_{n=0}^{\infty} n\,f(n)$. Vale la relazione di rinnovo (per $n \ge 0$):
+\begin{equation}
+  p(n) = \sum_{k=1}^{n} f(k)\,p(n-k) = \sum_{k=0}^{n} f(k)\,p(n-k) = \sum_{k=0}^{n} f(k)\,p(n-k) + \delta_{n,0}
+\end{equation}
+(con la convenzione che l'ultima forma estenda l'identità anche a $n=0$ tramite $p(0)=1$ e $f(0)=0$), 
+da cui si possono ricostruire le $p(n)$ note le $f(n)$ e, viceversa:
+\begin{equation}
+    f(n) = p(n) - \sum_{k=1}^{n-1} f(k)\,p(n-k) = p(n) - \sum_{k=0}^{n} f(k)\,p(n-k) + \delta_{n,0}
+\end{equation}
+La relazione tra $p(n)$ e $f(n)$ diventa più semplice passando alle funzioni generatrici:
+\begin{equation}
+  P(s) = \sum_{k=0}^{\infty} p(k)\,s^k, \qquad F(s) = \sum_{k=0}^{\infty} f(k)\,s^k,
+\end{equation}
+entrambe analitiche nel disco aperto $|s| < 1$. Poiché la probabilità totale di un primo ritorno soddisfa $F(1) = \sum_{k=0}^{\infty} f(k) \le 1$, la serie di $F$ converge assolutamente su $|s| \le 1$ (e in $s=1$ vale il limite radiale di Abel), mentre il tempo medio di primo ritorno è $\mu = F'(1)$ (inteso come limite per $s \to 1^-$ se divergente).
+
+Moltiplicando la relazione di rinnovo per $s^n$ e sommando su $n \ge 1$ (con $p(0)=1$ e $f(0)=0$) si ottiene $P(s) = P(s)\,F(s) + 1$, da cui
+\begin{equation}
+  P(s) = \frac{1}{1 - F(s)}.
+\end{equation}
+Valutando in $s = 1$ (per continuità monotona su $s \in [0,1)$) segue che il numero medio totale di visite è finito, $P(1) < \infty$, se e solo se $F(1) < 1$: in tal caso l'evento è \textbf{transiente}, perché la probabilità di avere almeno un primo ritorno è strettamente minore di $1$.
+\paragraph{Teorema della probabilità limite degli eventi ricorrenti.}
+Per eventi ritornanti ($\sum_{n} f(n) = 1$) e aperiodici vale
+\begin{equation}
+  \lim_{n\to\infty} p(n) = \frac{1}{\mu},
+\end{equation}
+così che per eventi ritornanti nulli si ha $\lim_{n\to\infty} p(n) = 0$, mentre nel caso ergodico ($\mu$ finito) si ha $\lim_{n\to\infty} p(n) \neq 0$.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,scale=0.9]
+  % Assi
+  \draw[->] (0,0) -- (6.2,0) node[right] {$n$};
+  \draw[->] (0,0) -- (0,2.7) node[above] {$p(n)$};
+
+  % Linea asintotica 1/mu (caso ergodico)
+  \draw[dashed,teal!70!black] (0,1.05) -- (5.8,1.05) node[right,font=\footnotesize] {$1/\mu$};
+
+  % Clipping interno per evitare sconfinamenti delle curve
+  \begin{scope}
+    \clip (0.02,0.02) rectangle (5.85,2.55);
+
+    % Curva oscillante smorzata verso 1/mu
+    \draw[very thick,blue!75!black,domain=0.15:5.8,samples=160]
+      plot (\x, {1.05 + 1.15*exp(-0.65*\x)*cos(240*\x)});
+
+    % Curva decadente (ritornante nullo / transiente)
+    \draw[very thick,orange!85!black,dotted,domain=0.6:5.8,samples=120]
+      plot (\x, {1.65/(\x^0.85)});
+  \end{scope}
+
+  % Etichette
+  \node[font=\footnotesize,blue!75!black,anchor=west] at (2.85,1.65) {ergodico ($\mu < \infty$)};
+  \node[font=\footnotesize,orange!85!black,anchor=west] at (2.85,0.42) {nullo / transiente};
+\end{tikzpicture}
+\end{center}
+
+% =========================================================================
+\section{Catene di Markov}
+% =========================================================================
+
+Una \textbf{catena di Markov} è un processo dinamico aleatorio a tempo discreto su un insieme (tipicamente finito) di stati $\{1,\dots,N\}$ in cui la probabilità di transire da uno stato all'altro al passo successivo dipende soltanto dallo stato corrente e non dalla storia passata.
+
+\subsection{Definizione, fattorizzazione e matrice di transizione}
+Data una sequenza di variabili aleatorie $\underline{x} = (x_0, x_1, \dots, x_n)$, la proprietà di Markov fattorizza la probabilità congiunta come
+\begin{equation}
+\begin{aligned}
+  P(\underline{x}) = p(x_0, x_1, \dots, x_n)
+  &= p(x_0)\, p(x_1 \mid x_0)\, p(x_2 \mid x_1, x_0)\cdots p\bigl(x_n \mid x_{n-1}, \dots, x_0\bigr) \\
+  &= p(x_0)\, p(x_1 \mid x_0)\, p(x_2 \mid x_1)\cdots p(x_n \mid x_{n-1}) \\
+  &= \underbrace{p(x_0)}_{\substack{\text{condizione} \\ \text{iniziale}}}
+     \prod_{k=1}^{n} \underbrace{p(x_k \mid x_{k-1})}_{\substack{\text{probabilità di} \\ \text{transizione}}}.
+\end{aligned}
+\end{equation}
+Se le probabilità di transizione non dipendono dal tempo, la catena si dice \emph{stazionaria} (o omogenea), e si definisce la \textbf{matrice di transizione} $P$ con elementi
+\begin{equation}
+  P_{k,i} := p(x_{t+1} = i \mid x_t = k),
+\end{equation}
+che soddisfano le condizioni di non negatività e chiusura lungo le righe:
+\begin{equation}
+  P_{k,i} \ge 0, \qquad \sum_{i} P_{k,i} = 1.
+\end{equation}
+Una matrice con queste proprietà è detta \textbf{stocastica} (e \emph{doppiamente stocastica} se vale anche la chiusura lungo le colonne $\sum_k P_{k,i} = 1$). 
+Nel caso finito-dimensionale sussiste la bigezione tra catene di Markov stazionarie e matrici stocastiche.
+
+Rientrano in questo schema diversi modelli già incontrati\footnote{%
+Nel \emph{Trattatello} è riportata una tabella riassuntiva}:
+\begin{itemize}
+  \item \textbf{Random walk}: $P(\underline{m}, N) = \sum_{\underline{l}} J(\underline{m}-\underline{l}, \underline{l})\, P(\underline{m}-\underline{l}, N-1)$;
+  \item \textbf{Reazioni a catena}: $P\bigl(n(N)\bigr) = \sum_{m=1}^{\infty} p\bigl(n(N) \mid m\bigr)\, p(m)$;
+  \item \textbf{Eventi ricorrenti}: equazione di rinnovo $p(n) = \sum_{k=0}^{n-1} f(n-k)\, p(k)$ (per $n \ge 1$, con la convenzione sul termine iniziale).
+\end{itemize}
+
+\subsection{Evoluzione, Chapman--Kolmogorov e distribuzioni stazionarie}
+Nel seguito $k, i, j \in \{1,\dots,N\}$ indicano gli stati della catena (con convenzione riga-su-colonna: $P_{a,b}$ è la probabilità di passare dallo stato $a$ al passo $t$ allo stato $b$ al passo $t+1$). La probabilità di transire dallo stato iniziale $k$ allo stato finale $i$ in $n$ passi si ottiene sommando sui cammini intermedi $k_1,\dots,k_{n-1}$ (indici muti di sommatoria su tutto lo spazio degli stati):
+\begin{equation}
+  P_{k,i}^{(n)} = \sum_{k_1,\dots,k_{n-1}} P_{k,k_1}\, P_{k_1,k_2}\cdots P_{k_{n-1},i} = \bigl(P^n\bigr)_{k,i}.
+\end{equation}
+
+Detta $p_k(n)$ la probabilità di occupare lo stato $k$ al passo $n$ (e $\underline{p}(n) = \bigl(p_1(n),\dots,p_N(n)\bigr)$ il vettore riga corrispondente), l'evoluzione temporale somma sull'indice muto $i$ dello stato di partenza al passo precedente (o all'istante $0$):
+\begin{equation}
+  p_k(n) = \sum_{i} p_i(n-1)\, P_{i,k} = \sum_{i} p_i(0)\, P_{i,k}^{(n)},
+\end{equation}
+che in forma vettoriale corrisponde a $\underline{p}(n) = \underline{p}(n-1)\,P = \underline{p}(0)\,P^n$. Le potenze della matrice soddisfano l'\textbf{equazione di Chapman--Kolmogorov}, dove $j$ è l'indice muto dello stato intermedio raggiunto dopo $n$ passi prima degli ulteriori $l$ passi:
+\begin{equation}
+  P_{k,i}^{(n+l)} = \sum_{j} \bigl(P^{(n)}\bigr)_{k,j}\, \bigl(P^{(l)}\bigr)_{j,i}.
+\end{equation}
+
+Per arrivare alla \textbf{distribuzione stazionaria}, si parte dalla ricorrenza vettoriale $\underline{p}(n+1) = \underline{p}(n)\,P$. Se esiste il limite $\underline{u} := \lim_{n\to\infty} \underline{p}(n)$ (che, per una catena stocastica irriducibile e aperiodica, è indipendente da $\underline{p}(0)$), passando al limite su entrambi i lati di $\underline{p}(n+1) = \underline{p}(n)\,P$ si ottiene la condizione di punto fisso:
+\begin{equation}
+\begin{aligned}
+  \underline{u} = \lim_{n\to\infty} \underline{p}(n+1)
+  &= \lim_{n\to\infty} \bigl(\underline{p}(n)\,P\bigr) \\
+  &= \Bigl(\lim_{n\to\infty} \underline{p}(n)\Bigr) P = \underline{u}\,P.
+\end{aligned}
+\end{equation}
+Pertanto $\underline{u}$ è una distribuzione stazionaria (autovettore sinistro normalizzato di $P$ con autovalore $1$, con $u_k \ge 0$ e $\sum_k u_k = 1$).
+
+\subsection{Esempio: catena a due stati}
+Consideriamo una catena sugli stati $\{0,1\}$ con parametri $\alpha,\beta \in [0,1]$ e matrice di transizione
+\begin{equation}
+  P = \begin{pmatrix} P_{00} & P_{01} \\ P_{10} & P_{11} \end{pmatrix}
+    = \begin{pmatrix} 1-\alpha & \alpha \\ \beta & 1-\beta \end{pmatrix}.
+\end{equation}
+Se $\alpha = 0$, lo stato $0$ è \emph{assorbente} (una volta raggiunto, vi si rimane).
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Stealth,
+  state/.style={circle,draw=black,thick,minimum size=0.95cm,font=\normalsize}
+]
+  \node[state] (s0) at (0,0) {$0$};
+  \node[state] (s1) at (3.6,0) {$1$};
+
+  \draw[->,thick] (s0) to[bend left=28] node[above,font=\small] {$\alpha$} (s1);
+  \draw[->,thick] (s1) to[bend left=28] node[below,font=\small] {$\beta$} (s0);
+
+  \draw[->,thick] (s0) .. controls (-1.1,0.9) and (-1.1,-0.9) .. (s0)
+    node[midway,left,font=\small] {$1-\alpha$};
+  \draw[->,thick] (s1) .. controls (4.7,0.9) and (4.7,-0.9) .. (s1)
+    node[midway,right,font=\small] {$1-\beta$};
+\end{tikzpicture}
+\end{center}
+Usando la chiusura $P_0(n) + P_1(n) = 1$, la dinamica di $P_0(n)$ è data dalla seguente ricorrenza
+\begin{equation}
+\begin{aligned}
+  P_0(n+1) &= P_0(n)\, P_{00} + P_1(n)\, P_{10} \\
+           &= \beta + P_0(n)\bigl[1 - (\alpha+\beta)\bigr] \\
+           &= \beta + P_0(n)\,\lambda_2,
+\end{aligned}
+\end{equation}
+dove $\lambda_1 = 1$ e $\lambda_2 = 1 - (\alpha+\beta)$ sono gli autovalori di $P$ (ricavabili velocemente tramite la formula $\lambda_{1,2} = \frac{1}{2}\bigl[\operatorname{tr}P \pm \sqrt{(\operatorname{tr}P)^2 - 4\det P}\bigr]$). 
+La distribuzione stazionaria $\underline{u} = (u_0, u_1)$ è data da
+\begin{equation}
+  u_0 = \frac{\beta}{\alpha+\beta}, \qquad u_1 = \frac{\alpha}{\alpha+\beta}.
+\end{equation}
+Iterando la ricorrenza si ottiene
+\begin{equation}
+\begin{aligned}
+  P_0(n) &= \beta + \lambda_2\, P_0(n-1) \\
+         &= \beta + \lambda_2\bigl[\beta + \lambda_2\, P_0(n-2)\bigr] \\
+         &= \beta(1 + \lambda_2) + \lambda_2^2\, P_0(n-2) \\
+         &= \beta\bigl(1 + \lambda_2 + \lambda_2^2 + \cdots + \lambda_2^{n-1}\bigr) + \lambda_2^n\, P_0(0) \\
+         &= \beta\,\frac{1 - \lambda_2^n}{1 - \lambda_2} + \lambda_2^n\, P_0(0) \\
+         &= u_0\bigl(1 - \lambda_2^n\bigr) + \lambda_2^n\, P_0(0) \\
+         &= u_0 + \bigl[P_0(0) - u_0\bigr]\lambda_2^n,
+\end{aligned}
+\end{equation}
+
+Per $\lambda_2 > 0$ si può scrivere $\lambda_2^n = \ee^{-n/\tau}$ con $\tau = -1/\ln\lambda_2$: se $\alpha+\beta$ è piccolo, la dipendenza dalle condizioni iniziali decade lentamente. Nel caso estremo $\alpha = \beta = 1$ si hanno oscillazioni deterministiche:
+\begin{equation}
+  P_0(n) = u_0 + \bigl[P_0(0) - u_0\bigr](-1)^n.
+\end{equation}
+In generale, se la matrice stocastica che rappresenta una catena di Markov assume la forma a blocchi $P = \operatorname{diag}(P_A, P_B)$, la catena è \emph{separabile} in sottocatene disaccoppiate; in una catena \emph{irriducibile} tutti gli stati sono accessibili l'uno dall'altro in un numero finito di passi.
+
+Vale la pena fare attenzione a due distinzioni sottili:
+\begin{itemize}
+  \item Nel modello a due stati con $\alpha = \beta = 0$ si ha $P = \operatorname{diag}(1,1)$: la matrice è diagonale (quindi a blocchi) e gli stati non comunicano, perciò la catena \emph{non} è irriducibile.
+  \item Nel caso $\alpha = \beta = 1$, invece, $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ \emph{è} irriducibile (tutti gli stati sono accessibili in un numero finito di passi), ma è \emph{periodica} di periodo $2$: da qui le oscillazioni deterministiche $(-1)^n$ e la mancata convergenza puntuale di $\underline{p}(n)$ verso $\underline{u}$ (pur restando l'irriducibilità, che garantisce unicità dell'autovettore sinistro per $\lambda = 1$).
+\end{itemize}
+
+\subsection{Classificazione degli stati e funzioni generatrici}
+Indichiamo con $f_{i,j}^{(n)}$ la probabilità di raggiungere lo stato $j$ partendo da $i$ in $n$ passi senza passare in precedenza per $j$, e con $f_{i,j} = \sum_{n=1}^{\infty} f_{i,j}^{(n)} = F_{i,j}(1)$ la probabilità totale di transizione. Per il ritorno sullo stesso stato ($i=j$):
+\begin{itemize}
+  \item se $f_{j,j} < 1$, lo stato $j$ è \textbf{transiente} e il numero medio di visite $\sum_{n=0}^{\infty} P_{j,j}^{(n)}$ è finito;
+  \item se $f_{j,j} = 1$, lo stato $j$ è \textbf{persistente} (ricorrente) e $\sum_{n=0}^{\infty} P_{j,j}^{(n)} = +\infty$.
+\end{itemize}
+Per uno stato persistente si definisce il tempo medio di ritorno $\mu_j = \sum_{l=1}^{\infty} l\, f_{j,j}^{(l)} = F_{j,j}'(1)$, distinguendo tra \emph{persistente nullo} ($\mu_j = +\infty$) e \emph{persistente non nullo} ($\mu_j < +\infty$, detto \emph{ergodico} se anche aperiodico).
+
+Partizionando i cammini da $i$ a $j$ di lunghezza $n \ge 1$ in base all'istante $l$ del primo passaggio in $j$, vale la relazione di rinnovo
+\begin{equation}
+  P_{i,j}^{(n)} = \sum_{l=1}^{n} f_{i,j}^{(l)}\, P_{j,j}^{(n-l)} \qquad (n \ge 1),
+\end{equation}
+con la convenzione $P_{i,j}^{(0)} = \delta_{i,j}$ e $f_{i,j}^{(0)} = 0$.
+
+Passando alle funzioni generatrici $F_{i,j}(s) = \sum_{n=1}^{\infty} f_{i,j}^{(n)} s^n$ e $P_{i,j}(s) = \sum_{n=0}^{\infty} P_{i,j}^{(n)} s^n$ (analitiche per $|s| < 1$, con estensione al bordo per il teorema di Abel), per $i = j$ il termine iniziale $P_{j,j}^{(0)} = 1$ dà:
+\begin{equation}
+\begin{aligned}
+  P_{j,j}(s)
+  &= 1 + \sum_{n=1}^{\infty} \left(\sum_{l=1}^{n} f_{j,j}^{(l)}\, P_{j,j}^{(n-l)}\right) s^n \\
+  &= 1 + F_{j,j}(s)\, P_{j,j}(s)
+  \quad \Longrightarrow \quad
+  P_{j,j}(s) = \frac{1}{1 - F_{j,j}(s)}.
+\end{aligned}
+\end{equation}
+Per $i \ne j$, invece, $P_{i,j}^{(0)} = 0$ e la convoluzione discreta (con $m = n - l \ge 0$) dà direttamente:
+\begin{equation}
+\begin{aligned}
+  P_{i,j}(s)
+  &= \sum_{n=1}^{\infty} \left(\sum_{l=1}^{n} f_{i,j}^{(l)}\, P_{j,j}^{(n-l)}\right) s^n \\
+  &= F_{i,j}(s)\, P_{j,j}(s)
+  = \frac{F_{i,j}(s)}{1 - F_{j,j}(s)}.
+\end{aligned}
+\end{equation}
+
+\subsection{Teorema di Perron--Frobenius e teoremi limite}
+Sia $M$ una matrice $N \times N$ (in generale non simmetrica) a coefficienti reali positivi. Il \textbf{teorema di Perron--Frobenius} garantisce l'esistenza di un autovalore massimo $\lambda_{\max} \in \mathbb{R}_+$ a cui è associato un autovettore sinistro con componenti strettamente positive.
+
+Applicando il risultato alle catene di Markov stocastiche si ottengono le seguenti conseguenze:
+\begin{itemize}
+  \item \textbf{Autovalore dominante:} per una matrice stocastica vale $\lambda_{\max} = 1$;
+  \item \textbf{Unicità della stazionaria:} se la catena è \textbf{irriducibile}, l'autovettore sinistro relativo a $\lambda_{\max} = 1$ è unico (a meno di normalizzazione) e coincide con la distribuzione stazionaria $\underline{u}$;
+  \item \textbf{Perdita di memoria e convergenza:} tutti gli altri autovalori soddisfano $|\lambda| \le 1$, e in assenza di periodicità vale $|\lambda| < 1$. Al crescere di $n$, i modi subdominanti si smorzano: il sistema perde la dipendenza dalla condizione iniziale e converge verso $\underline{u}$.
+\end{itemize}
+
+\begin{quote}
+\emph{Nota di completamento:} restano da integrare negli appunti le dimostrazioni formali del teorema fondamentale degli eventi ricorrenti per catene di Markov e dei relativi teoremi limite.
+\end{quote}
+
+\paragraph{Approfondimento (non svolto in dettaglio a lezione): perdita di memoria dalle condizioni iniziali.}
+Nel caso a due stati il residuo iniziale decresce come $\bigl[P_0(0)-u_0\bigr]\lambda_2^n$. Più in generale, per una catena finita, irriducibile e aperiodica diagonalizzabile con autovalori $1 = \lambda_1 > |\lambda_2| \ge \dots \ge |\lambda_N|$, la decomposizione spettrale fornisce
+\begin{equation}
+\begin{aligned}
+  \underline{p}(n) - \underline{u}
+  &= \sum_{k=2}^{N} \lambda_k^n\,\bigl[\underline{p}(0)\cdot \underline{v}_k\bigr]\,\underline{w}_k,
+\end{aligned}
+\end{equation}
+dove $\underline{v}_k$ e $\underline{w}_k$ sono gli autovettori destri e sinistri associati a $\lambda_k$. Indicando con $|\lambda_*| = |\lambda_2|$ il modulo del secondo autovalore e con $\Delta = 1 - |\lambda_*|$ lo spectral gap, il tempo di rilassamento è
+\begin{equation}
+  \tau_{\mathrm{rel}} = -\frac{1}{\ln|\lambda_*|} \simeq \frac{1}{\Delta},
+\end{equation}
+così che $\|\underline{p}(n)-\underline{u}\| \sim C\, e^{-n/\tau_{\mathrm{rel}}}$ al crescere di $n$ (in modo analogo, la distanza di variazione totale $d(n) = \tfrac{1}{2}\sup_{\underline{p}(0)}\|\underline{p}(n)-\underline{u}\|_1$ definisce il \emph{mixing time} a soglia $\varepsilon$).
+
+\end{document}

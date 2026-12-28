@@ -1,0 +1,8 @@
+# Cartella di build
+build/
+/build/
+
+# Segreti
+.env
+.env.*
+!.env.example

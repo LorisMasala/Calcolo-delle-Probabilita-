@@ -1,0 +1,781 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\theoremstyle{definition}
+\newtheorem{oss}{Osservazione}[section]
+\newtheorem{defi}{Definizione}[section]
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\vecq}{\mathbf{q}}
+\newcommand{\vecm}{\mathbf{m}}
+\newcommand{\vecl}{\mathbf{l}}
+\newcommand{\vecx}{\mathbf{x}}
+\newcommand{\vecv}{\mathbf{v}}
+\newcommand{\vecJ}{\mathbf{J}}
+\newcommand{\avg}[1]{\left\langle #1 \right\rangle}
+
+\title{%
+  {\small\textsc{Sapienza Università di Roma} --- \textsc{Facoltà di Scienze Matematiche, Fisiche e Naturali}}\\[0.15em]
+  {\footnotesize\textsc{Dipartimento di Fisica --- Calcolo delle Probabilità}}\\[0.5em]
+  \textbf{Random Walk e Moto Browniano}\\
+  \large Appunti delle lezioni revisionati in \LaTeX
+}
+\author{}
+\date{Anno 2026-2027} % oppure lascia {} se non vuoi la data
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Random Walk su reticolo $d$-dimensionale}
+% =========================================================================
+
+Consideriamo un reticolo $d$-dimensionale con passo reticolare $a$ e intervallo temporale elementare $\delta$. 
+Dato un walker possiamo individuare la posizione nel reticolo ed il tempo rispettivamente tramite un vettore di coordinate $\vecm \in \mathbb{Z}^d$ e un indice temporale $n \in \mathbb{N}_0$,
+oppure tramite le coordinate fisiche $\vecx \in \mathbb{R}^d$ e il tempo $t \in \mathbb{R}_+$:
+\begin{equation}
+  \vecx = a\vecm, \qquad t = n\delta, \qquad \vecm = (m_1,\dots,m_d) \in \mathbb{Z}^d,\quad n \in \mathbb{N}_0
+\end{equation}
+In un mezzo omogeneo e isotropo, un walker che parte dall'origine $\vecm=\mathbf{0}$ al tempo $n=0$ compie a ogni passo uno spostamento verso uno dei $2d$ primi vicini con probabilità uniforme $1/(2d)$. La probabilità di trovarsi in $\vecm$ dopo $n$ passi è
+\begin{equation}
+  P(\vecm,n) = \frac{N(\vecm,n)}{(2d)^n}
+\end{equation}
+dove $N(\vecm,n)$ è il numero di cammini dall'origine a $\vecm$ in $n$ passi.
+
+\subsection{Master equation discreta e chiusura della probabilità}
+Per il calcolo esplicito di $N(\vecm,n)$, conviene passare attraverso la seguente formula ricorsiva (master equation in tempo discreto),
+che come vedremo è facilmente estendibile al caso non omogeneo e non isotropo:\footnote{La norma è espressa in unità di reticolo, in altri termini si usa la notazione $\|\cdot\|_1$ per indicare la norma di Manahattan divisa per il passo reticolare $a$.}
+\begin{equation}
+  P(\vecm,n) = \sum_{\vecl \in \mathbb{Z}^d} J(\vecm-\vecl)\, P(\vecl,n-1),
+  \qquad
+  J(\mathbf{r}) =
+  \begin{cases}
+    \dfrac{1}{2d} & \|\mathbf{r}\|_1 = 1\\[6pt]
+    0 & \text{altrimenti}
+  \end{cases}
+\end{equation}
+\textbf{Verifica la proprietà di chiusura (normalizzazione):}
+\begin{align}
+  \sum_{\vecm \in \mathbb{Z}^d} P(\vecm,n)
+  &= \sum_{\vecm \in \mathbb{Z}^d} \sum_{\vecl \in \mathbb{Z}^d} J(\vecm-\vecl)\, P(\vecl,n-1) \nonumber\\
+  &= \sum_{\vecl \in \mathbb{Z}^d} P(\vecl,n-1) \underbrace{\left(\sum_{\vecm \in \mathbb{Z}^d} J(\vecm-\vecl)\right)}_{=\,1}
+   = \sum_{\vecl \in \mathbb{Z}^d} P(\vecl,n-1)
+\end{align}
+Iterando $n$ volte fino a $n=0$ con condizione iniziale $P(\vecl,0) = \delta_{\vecl,\mathbf{0}}$, si ottiene
+\begin{equation}
+  \sum_{\vecm \in \mathbb{Z}^d} P(\vecm,n) = \sum_{\vecm \in \mathbb{Z}^d} P(\vecm,0) = \sum_{\vecm \in \mathbb{Z}^d} \delta_{\vecm,\mathbf{0}} = 1
+\end{equation}
+
+\subsection{Analisi dei momenti in $d=1$}
+Sia $m_n = \sum_{i=1}^n s_i$ la posizione adimensionale sulla retta, dove $s_i \in \{-1,+1\}$ sono variabili di Bernoulli i.i.d.\ con $P(s_i=\pm 1) = \tfrac{1}{2}$.
+\begin{itemize}
+  \item Media del singolo passo: $\avg{s_i} = (+1)\tfrac{1}{2} + (-1)\tfrac{1}{2} = 0$
+  \item Varianza del singolo passo: $\avg{(s_i-\avg{s_i})^2} \equiv \avg{s_i^2} = (+1)^2\tfrac{1}{2} + (-1)^2\tfrac{1}{2} = 1$
+  \item Media dopo $n$ passi: $\avg{m_n} = \sum_{i=1}^n \avg{s_i} = 0$
+  \item Varianza dopo $n$ passi (usando $\avg{s_i s_j} = \delta_{ij}$ per $i\neq j$):
+  \begin{equation}
+    \avg{(m_n-\avg{m_n})^2} \equiv \avg{m_n^2} = \avg{\left(\sum_{i=1}^n s_i\right)^2}
+    = \sum_{i=1}^n \avg{s_i^2} + \sum_{i \neq j} \avg{s_i s_j} = n
+  \end{equation}
+\end{itemize}
+Passando alla coordinata fisica $x = a m_n$ con $t = n\delta$:
+\begin{equation}
+  \avg{(x(t)-\avg{x(t)})^2} \equiv \avg{x^2(t)} = a^2 \avg{m_n^2} = a^2 n = \frac{a^2}{\delta}\, t = 2Dt,
+  \qquad D := \frac{a^2}{2\delta}
+\end{equation}
+
+\begin{oss}[Moto deterministico vs.\ stocastico]
+Nel moto deterministico uniforme si ha $x \sim t$, mentre nel moto diffusivo/stocastico la scala caratteristica cresce come $\sqrt{\avg{x^2}} \sim \sqrt{t}$ (occorre pensare la varianza come una misura della distanza tipica percorsa). 
+Il coefficiente di diffusione $D$ quantifica la velocità di diffusione.
+\end{oss}
+
+% =========================================================================
+\section{Risoluzione esplicita tramite Trasformata di Fourier}
+% =========================================================================
+
+\subsection{Reticolo finito, condizioni periodiche e prima zona di Brillouin}
+In 1D con $N$ siti e passo $a$, la lunghezza del reticolo è $L = Na$. Con condizioni periodiche al bordo, $\ee^{\ii q(x+L)} = \ee^{\ii qx} \implies \ee^{\ii qL} = 1$, quindi i momenti sono quantizzati:
+\begin{equation}
+  q_k = \frac{2\pi}{L} k = \frac{2\pi}{Na} k, \qquad k \in \mathbb{Z}
+\end{equation}
+Poiché $\ee^{\ii(q + 2\pi/a)x} = \ee^{\ii qx}$ sui siti $x = ma$, 
+possiamo restringere lo spazio dei momenti all'intervallo $[-\pi/a, \pi/a]$ (in unità adimensionali $a=1$: $[-\pi,\pi]$),
+detto prima zona di Brillouin.\footnote{%
+Morale della favola: vogliamo decomporre una distribuzione di probabilità $f(x)$ (oppure $f(m)$) definita sullo spazio delle coordinate x (oppure m) del reticolo
+nelle onde piane $\ee^{\ii q x}$ (oppure $\ee^{\ii q m}$): il fatto che i momenti siano discreti e limitati alla prima zona di Brillouin è una conseguenza della periodicità del reticolo.}
+
+\subsection{Trasformata e antitrasformata di Fourier discreta (DTFT)}
+Nel limite $N \to \infty$, $L \to \infty$ (con $a=1$), definiamo la trasformata di Fourier discreta di una funzione $f(\vecm)$ su $\mathbb{Z}^d$:
+\begin{equation}
+  \tilde{f}(\vecq) = \sum_{\vecm \in \mathbb{Z}^d} \ee^{\ii \vecq \cdot \vecm} f(\vecm),
+  \qquad \vecq \in [-\pi,\pi]^d
+\end{equation}
+\textbf{Verifica dell'antitrasformata:}
+\begin{align}
+  \frac{1}{(2\pi)^d} \int_{[-\pi,\pi]^d} \dd^d\vecq\, \ee^{-\ii \vecq \cdot \vecm}\, \tilde{f}(\vecq)
+  &= \sum_{\mathbf{r} \in \mathbb{Z}^d} f(\mathbf{r}) \prod_{\alpha=1}^d \left[\frac{1}{2\pi}\int_{-\pi}^{\pi} \dd q_\alpha\, \ee^{\ii q_\alpha (r_\alpha - m_\alpha)}\right] \nonumber\\
+  &= \sum_{\mathbf{r} \in \mathbb{Z}^d} f(\mathbf{r}) \prod_{\alpha=1}^d \delta_{r_\alpha, m_\alpha} = f(\vecm)
+\end{align}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  % Reticolo diretto
+  \draw[->] (-3.5,0) -- (3.5,0) node[right] {$x$};
+  \foreach \x in {-3,-2,-1,0,1,2,3} {
+    \fill (\x,0) circle (2pt);
+  }
+  \draw[decorate,decoration={brace,amplitude=5pt}] (-3,0.2) -- (-2,0.2) node[midway,above=6pt] {$a$};
+  \node[below=8pt] at (0,0) {$0$};
+  \node[below=8pt] at (-3,0) {$-L/2$};
+  \node[below=8pt] at (3,0) {$+L/2$};
+  \node[above=1.1cm] at (0,0) {\textbf{Reticolo diretto (condizioni periodiche)}};
+
+  % Zona di Brillouin
+  \draw[->] (-3.5,-2.3) -- (3.5,-2.3) node[right] {$q$};
+  \draw[very thick,blue!70!black] (-2.2,-2.3) -- (2.2,-2.3);
+  \draw[dashed] (-2.2,-2.6) -- (-2.2,-2.0) node[above=2pt] {$-\pi/a$};
+  \draw[dashed] (2.2,-2.6) -- (2.2,-2.0) node[above=2pt] {$+\pi/a$};
+  \node[below=7pt] at (0,-2.3) {1\textsuperscript{a} Zona di Brillouin};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Master equation nello spazio di Fourier}
+Applicando la DTFT alla master equation:
+\begin{align}
+  \tilde{P}(\vecq,n)
+  &= \sum_{\vecm \in \mathbb{Z}^d} \ee^{\ii \vecq \cdot \vecm} \sum_{\vecl \in \mathbb{Z}^d} J(\vecm-\vecl)\, P(\vecl,n-1) \nonumber\\
+  &= \sum_{\vecl \in \mathbb{Z}^d} \ee^{\ii \vecq \cdot \vecl} P(\vecl,n-1) \sum_{\vecm \in \mathbb{Z}^d} \ee^{\ii \vecq \cdot (\vecm-\vecl)} J(\vecm-\vecl) \nonumber\\
+  &= \tilde{J}(\vecq)\, \tilde{P}(\vecq,n-1)
+\end{align}
+coerentemente con la nota proprietà della trasformata di Fourier di trasformare la convoluzione in un prodotto.
+Iterando la sequenza e antitrasformando:
+\begin{equation}
+  \tilde{P}(\vecq,n) = \bigl[\tilde{J}(\vecq)\bigr]^n \tilde{P}(\vecq,0),
+  \qquad
+  P(\vecm,n) = \frac{1}{(2\pi)^d} \int_{[-\pi,\pi]^d} \dd^d\vecq\, \ee^{-\ii \vecq \cdot \vecm} \bigl[\tilde{J}(\vecq)\bigr]^n \tilde{P}(\vecq,0)
+\end{equation}
+Per la probabilità di transizione isotropa ($a=1$):
+\begin{equation}
+  \tilde{J}(\vecq) = \sum_{\mathbf{r}} \ee^{\ii \vecq \cdot \mathbf{r}} J(\mathbf{r})
+  = \frac{1}{2d} \sum_{\alpha=1}^d \left(\ee^{\ii q_\alpha} + \ee^{-\ii q_\alpha}\right)
+  = \frac{1}{d} \sum_{\alpha=1}^d \cos q_\alpha
+\end{equation}
+In $d=1$ si riduce a $\tilde{J}(q) = \cos q$.
+
+\subsection{Comportamento asintotico per grandi tempi ($n \gg 1$)}
+Per $n \gg 1$, l'integrale di antitrasformazione
+\begin{equation}
+  P(\vecm,n) = \frac{1}{(2\pi)^d} \int_{[-\pi,\pi]^d} \dd^d\vecq\,
+  \ee^{-\ii \vecq \cdot \vecm} \bigl[\tilde{J}(\vecq)\bigr]^n
+\end{equation}
+è dominato dai punti in cui $|\tilde{J}(\vecq)|$ raggiunge il suo massimo (pari a $1$), cioè $\vecq_0 = \mathbf{0}$ (dove $\tilde{J}(\mathbf{0}) = +1$) e $\vecq_\pi = (\pi,\dots,\pi)$ (dove $\tilde{J}(\vecq_\pi) = -1$).
+
+\paragraph{Contributo attorno a $\vecq = \mathbf{0}$.}
+Sviluppando il coseno al secondo ordine, $\cos q_\alpha = 1 - \tfrac{1}{2}q_\alpha^2 + O(q_\alpha^4)$, si ottiene:
+\begin{equation}
+  \tilde{J}(\vecq) = \frac{1}{d}\sum_{\alpha=1}^d \cos q_\alpha
+  \simeq \frac{1}{d}\sum_{\alpha=1}^d \left(1 - \frac{q_\alpha^2}{2}\right)
+  = 1 - \frac{q^2}{2d}
+\end{equation}
+dove $q^2 = \sum_{\alpha=1}^d q_\alpha^2$. Elevando alla $n$-esima potenza e usando $\ln(1 - x) \simeq -x$:
+\begin{equation}
+  \bigl[\tilde{J}(\vecq)\bigr]^n
+  = \exp\!\Bigl[n \ln \tilde{J}(\vecq)\Bigr]
+  \simeq \exp\!\left(-\frac{n}{2d}\, q^2\right)
+\end{equation}
+Estendendo l'integrale gaussiano a $\mathbb{R}^d$ e completando il quadrato nell'esponente,
+\begin{equation}
+  -\frac{n}{2d} q^2 - \ii \vecq \cdot \vecm
+  = -\frac{n}{2d}\left(\vecq + \ii \frac{d}{n}\vecm\right)^2 - \frac{d\, m^2}{2n},
+  \qquad m^2 = \sum_{\alpha=1}^d m_\alpha^2
+\end{equation}
+e applicando l'integrale gaussiano $\int_{\mathbb{R}^d}\dd^d\vecq\,\ee^{-\frac{n}{2d}q^2} = \left(\frac{2\pi d}{n}\right)^{d/2}$, si ricava:
+\begin{equation}
+  I_0
+  = \frac{1}{(2\pi)^d} \int_{\mathbb{R}^d} \dd^d\vecq\, \ee^{-\ii \vecq \cdot \vecm - \frac{n}{2d} q^2}
+  = \left(\frac{d}{2\pi n}\right)^{d/2} \exp\!\left(-\frac{d\, m^2}{2n}\right)
+\end{equation}
+
+\paragraph{Contributo attorno a $\vecq = (\pi,\dots,\pi)$.}
+Ponendo $\vecq = \vecq_\pi + \mathbf{k}$ con $\vecq_\pi = (\pi,\dots,\pi)$ e $\mathbf{k} \in \mathbb{R}^d$ piccolo (estendendo anche qui l'integrale gaussiano a $\mathbb{R}^d$, con Jacobiano $\dd^d\vecq = \dd^d\mathbf{k}$), si ha:
+\begin{equation}
+  \cos(\pi + k_\alpha) = -\cos k_\alpha \simeq -\left(1 - \frac{k_\alpha^2}{2}\right)
+\end{equation}
+e quindi:
+\begin{equation}
+  \tilde{J}(\vecq_\pi + \mathbf{k})
+  = \frac{1}{d}\sum_{\alpha=1}^d \cos(\pi + k_\alpha)
+  = -\frac{1}{d}\sum_{\alpha=1}^d \cos k_\alpha
+  = -\tilde{J}(\mathbf{k})
+  \simeq -\left(1 - \frac{k^2}{2d}\right)
+\end{equation}
+Elevando alla $n$-esima potenza e passando all'esponenziale per $n \gg 1$:
+\begin{equation}
+  \bigl[\tilde{J}(\vecq_\pi + \mathbf{k})\bigr]^n
+  \simeq (-1)^n \left(1 - \frac{k^2}{2d}\right)^n
+  = (-1)^n \exp\!\left[n \ln\!\left(1 - \frac{k^2}{2d}\right)\right]
+  \simeq (-1)^n \exp\!\left(-\frac{n}{2d}\, k^2\right)
+\end{equation}
+Per il fattore di fase, usando $\ee^{-\ii\pi m_\alpha} = (-1)^{m_\alpha}$:
+\begin{equation}
+  \ee^{-\ii(\vecq_\pi + \mathbf{k})\cdot\vecm}
+  = \left(\prod_{\alpha=1}^d \ee^{-\ii\pi m_\alpha}\right)\ee^{-\ii\mathbf{k}\cdot\vecm}
+  = (-1)^{\sum_{\alpha=1}^d m_\alpha}\,\ee^{-\ii\mathbf{k}\cdot\vecm}
+\end{equation}
+Sostituendo nell'integrale attorno a $\vecq_\pi$:
+\begin{align}
+  I_\pi
+  &= \frac{1}{(2\pi)^d}\int_{\mathbb{R}^d} \dd^d\mathbf{k}\,
+     \ee^{-\ii(\vecq_\pi + \mathbf{k})\cdot\vecm}\,\bigl[\tilde{J}(\vecq_\pi + \mathbf{k})\bigr]^n \nonumber\\
+  &\simeq (-1)^{n + \sum_{\alpha=1}^d m_\alpha}\,
+     \frac{1}{(2\pi)^d}\int_{\mathbb{R}^d} \dd^d\mathbf{k}\,
+     \ee^{-\ii\mathbf{k}\cdot\vecm - \frac{n}{2d} k^2}
+\end{align}
+Completando il quadrato come per $I_0$ e integrando su $\mathbb{R}^d$:
+\begin{equation}
+  I_\pi \simeq (-1)^{n + \sum_{\alpha=1}^d m_\alpha}
+  \left(\frac{d}{2\pi n}\right)^{d/2} \exp\!\left(-\frac{d\, m^2}{2n}\right)
+\end{equation}
+\paragraph{Somma dei contributi.}
+Sommando i due contributi dominanti, $P(\vecm,n) \simeq I_0 + I_\pi$\footnote{%
+Entrambi gli integrali sono stati calcolati tramite approssimazione del punto di sella:
+abbiamo espanso l'integranda attorno ai punti rilevanti ed esteso l'integrale su tutto lo spazio,
+poiché fuori dai punti considerati i contributi dell'integrale sono trascurabili nel limite $n \gg 1$}:
+\begin{equation}
+  P(\vecm,n) \simeq \left[1 + (-1)^{n + \sum_{\alpha=1}^d m_\alpha}\right]
+  \left(\frac{d}{2\pi n}\right)^{d/2} \exp\!\left(-\frac{d\, m^2}{2n}\right)
+\end{equation}
+
+\begin{oss}[Parità del reticolo]
+La somma si annulla se $n + \sum_\alpha m_\alpha$ è dispari,
+coerentemente con il fatto che su un tale reticolo non è possibile raggiungere un sito con parità opposta alla parità del numero di passi $n$.
+\end{oss}
+
+% =========================================================================
+\section{Limite continuo ed equazione di Fokker--Planck}
+% =========================================================================
+\subsection{Caso 1D con asimmetria (drift)}
+Sia $r$ la probabilità di salto a destra ($+a$) e $1-r$ quella a sinistra ($-a$):
+\begin{equation}
+  P(x,t+\delta) = r\, P(x-a,t) + (1-r)\, P(x+a,t)
+  \label{master1D}
+\end{equation}
+Sviluppando in serie di Taylor i termini temporali e spaziali:
+\begin{align}
+  P(x,t+\delta) &= P(x,t) + \delta\,\partial_t P + O(\delta^2)\\
+  P(x \pm a,t) &= P(x,t) \pm a\,\partial_x P + \frac{a^2}{2}\,\partial_x^2 P + O(a^3)
+\end{align}
+Sostituendo nella master equation (Eq.\ref{master1D}) e dividendo per $\delta$:
+\begin{equation}
+  \partial_t P + O(\delta) = -\frac{a(2r-1)}{\delta}\,\partial_x P + \frac{a^2}{2\delta}\,\partial_x^2 P + O\!\left(\frac{a^3}{\delta}\right)
+\end{equation}
+Passando al limite $a,\delta \to 0$ con il vincolo di scaling diffusivo $a^2/2\delta \to D$ (costante finita), si identificano:
+\begin{equation}
+  \bar{v} = \lim_{a,\delta\to 0} \frac{a(2r-1)}{\delta}, \qquad D = \lim_{a,\delta\to 0} \frac{a^2}{2\delta}
+\end{equation}
+ritrovando l'equazione iniziale. Per avere un limite diffusivo non banale con drift finito, si deve avere $(2r-1) \sim a$ poiché $\delta \sim a^2$.\footnote{%
+Il fatto che l'asimetria scali con $a$ è una conseguenza della richiesta di avere entrambi i limiti $\bar{v}$ e $D$ finiti.
+} 
+\subsection{Soluzione dell'equazione di Fokker--Planck nel caso omogeneo e isotropo}
+Nel caso omogeneo e isotropo (velocità di drift $\bar{v}$ costante e coefficiente di diffusione $D > 0$ costante), l'equazione di Fokker--Planck 1D è
+\begin{equation}
+  \partial_t P(x,t) = -\bar{v}\,\partial_x P(x,t) + D\,\partial_x^2 P(x,t)
+\end{equation}
+Passando alla trasformata di Fourier spaziale,
+\begin{equation}
+  \tilde{P}(k,t) = \int_{-\infty}^{+\infty} \dd x\, \ee^{-\ii kx}\, P(x,t),
+  \qquad
+  P(x,t) = \frac{1}{2\pi}\int_{-\infty}^{+\infty} \dd k\, \ee^{+\ii kx}\, \tilde{P}(k,t),
+\end{equation}
+e usando $\partial_x \leftrightarrow \ii k$ e $\partial_x^2 \leftrightarrow -k^2$, l'equazione differenziale alle derivate parziali diventa un'equazione ordinaria del primo ordine nel tempo:
+\begin{equation}
+  \partial_t \tilde{P}(k,t) = \bigl(-\ii k\bar{v} - Dk^2\bigr)\tilde{P}(k,t)
+\end{equation}
+Da cui si ottiene la soluzione generale nello spazio di Fourier:
+\begin{equation}
+  \tilde{P}(k,t) = \tilde{P}(k,0)\,\exp\!\Bigl[\bigl(-\ii k\bar{v} - Dk^2\bigr)t\Bigr]
+\end{equation}
+Antitrasformando, la soluzione generale in termini del dato iniziale $P(x,0)$ (o della sua trasformata $\tilde{P}(k,0)$) è la convoluzione con il nucleo gaussiano:
+\begin{equation}
+  P(x,t) = \frac{1}{2\pi}\int_{-\infty}^{+\infty} \dd k\, \tilde{P}(k,0)\,\exp\!\Bigl[\ii k(x-\bar{v}t) - Dk^2 t\Bigr]
+\end{equation}
+
+\paragraph{Walker che parte dall'origine:}
+Se il walker parte dall'origine all'istante $t=0$, cioè $P(x,0) = \delta(x)$, la trasformata iniziale è
+\begin{equation}
+  \tilde{P}(k,0) = \int_{-\infty}^{+\infty} \dd x\, \ee^{-\ii kx}\,\delta(x) = 1
+\end{equation}
+Sostituendo nella soluzione generale, completando il quadrato nell'esponente,
+\begin{equation}
+  -Dk^2 t + \ii k(x-\bar{v}t)
+  = -Dt\left(k - \frac{\ii(x-\bar{v}t)}{2Dt}\right)^2 - \frac{(x-\bar{v}t)^2}{4Dt}
+\end{equation}
+e applicando l'integrale gaussiano $\int_{-\infty}^{+\infty}\dd k\,\ee^{-Dt k^2} = \sqrt{\frac{\pi}{Dt}}$, si ottiene:
+\begin{equation}
+  P(x,t) = \frac{1}{\sqrt{4\pi Dt}}\exp\!\left[-\frac{(x-\bar{v}t)^2}{4Dt}\right]
+\end{equation}
+con media $\avg{x(t)} = \bar{v}t$ e varianza $\sigma^2(t) = 2Dt$.
+
+\paragraph{Estensione a condizione iniziale arbitraria $(x_0,t_0)$.}
+Per traslazione spazio-temporale, imponendo $P(x,t_0) = \delta(x-x_0)$ (così che $\tilde{P}(k,t_0) = \ee^{-\ii k x_0}$), il propagatore condizionato è
+\begin{equation}
+  P(x,t \mid x_0,t_0) = \frac{1}{\sqrt{4\pi D(t-t_0)}}
+  \exp\!\left[-\frac{\bigl(x - x_0 - \bar{v}(t-t_0)\bigr)^2}{4D(t-t_0)}\right],
+  \qquad t > t_0
+\end{equation}
+\begin{oss}[Conservazione della normalizzazione]
+  Derivando rispetto al tempo e sostituendo l'equazione di Fokker--Planck (assumendo $P$ e $\partial_x P$ evanescenti a $\pm\infty$),
+  \begin{equation}
+    \frac{\dd}{\dd t}\int_{-\infty}^{+\infty} \dd x\, P(x,t\mid x_0,t_0)
+    = \int_{-\infty}^{+\infty} \dd x\,\left(-\bar{v}\,\partial_x P + D\,\partial_x^2 P\right)
+    = \Bigl[-\bar{v}P + D\,\partial_x P\Bigr]_{x=-\infty}^{x=+\infty} = 0
+  \end{equation}
+\end{oss}
+\begin{oss}[Interpretazione qualitativa (drift nullo, $\bar{v}=0$)]
+ L'equazione di diffusione $\partial_t P = D\,\partial_x^2 P$ mostra che la variazione temporale locale della probabilità è proporzionale alla curvatura spaziale $\partial_x^2 P$. Nei picchi (concavità verso il basso, $\partial_x^2 P < 0$) si ha $\partial_t P < 0$ e la densità si abbassa; nelle valli/code (concavità verso l'alto, $\partial_x^2 P > 0$) si ha $\partial_t P > 0$ e la densità cresce. Nel tempo il profilo tende quindi ad appiattirsi e ad allargarsi.
+\end{oss}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.82]
+  % Pannello sinistro: profilo al tempo t con curvatura spaziale
+  \draw[->] (-3.6,0) -- (3.6,0) node[right] {$x$};
+  \draw[->] (0,-0.3) -- (0,2.7) node[above] {$P(x,t)$};
+
+  \draw[very thick,blue!75!black,domain=-3.2:3.2,samples=120]
+    plot (\x, {2.2*exp(-(\x)^2/1.1)});
+
+  % Punti di flesso: x = +- sqrt(1.1/2) ~ +-0.74
+  \draw[dashed,gray] (-0.74,0) -- (-0.74,1.34);
+  \draw[dashed,gray] (0.74,0) -- (0.74,1.34);
+
+  \node[above,red!75!black,font=\small] at (1,2.08) {$\partial_x^2 P < 0$};
+  \node[above,teal!75!black,font=\small] at (-2.25,0.45) {$\partial_x^2 P > 0$};
+  \node[above,teal!75!black,font=\small] at (2.25,0.45) {$\partial_x^2 P > 0$};
+  \node[below,font=\small] at (0,-0.35) {Tempo $t$};
+\end{tikzpicture}%
+\quad
+\begin{tikzpicture}[scale=0.82]
+  % Pannello destro: profilo ad un tempo successivo t' > t (più largo e basso)
+  \draw[->] (-3.6,0) -- (3.6,0) node[right] {$x$};
+  \draw[->] (0,-0.3) -- (0,2.7) node[above] {$P(x,t')$};
+
+  % Confronto con t (tratteggiato) e evoluzione a t' > t (più larga, area conservata)
+  \draw[dashed,blue!40!black,domain=-3.2:3.2,samples=120]
+    plot (\x, {2.2*exp(-(\x)^2/1.1)});
+  \draw[very thick,blue!75!black,domain=-3.4:3.4,samples=120]
+    plot (\x, {1.38*exp(-(\x)^2/2.8)});
+
+  \node[below,font=\small] at (0,-0.35) {Tempo $t' > t$};
+\end{tikzpicture}
+\end{center}
+
+\begin{oss}[Interpretazione frequentista.]
+  La distribuzione di probabilità $P(x,t)$ rappresenta la densità di probabilità di trovare il walker in $x$ al tempo $t$. In un esperimento ripetuto molte volte, la frazione di walker osservati in un intervallo $\Delta x$ attorno a $x$ al tempo $t$ è approssimativamente
+  \begin{equation}
+    \frac{\text{numero di walker in } [x-\Delta x/2, x+\Delta x/2] \text{ al tempo } t}{\text{numero totale di walker}} \simeq P(x,t)\,\Delta x
+  \end{equation}
+\end{oss}
+
+\begin{oss}[Traiettorie non differenziabili]
+Le traiettorie del walker sono continue ma non differenziabili in alcun punto: $\Delta x \sim \sqrt{\Delta t}$, quindi $\Delta x/\Delta t \sim (\Delta t)^{-1/2} \to \infty$ per $\Delta t \to 0$.
+\end{oss}
+
+\subsection{Generalizzazione a mezzo non omogeneo e non isotropo}
+Nel caso più generale, la probabilità di transizione $J(\vecm-\vecl,\vecl)$ dipende sia dal sito di partenza $\vecm-\vecl$ (non omogeneità) sia dal vettore di salto $\vecl$ (non isotropia), 
+con conservazione della probabilità di salto (partendo da un generico sito $\vecm$ finisco sempre nel reticolo per ogni salto possibile $\vecl$):
+\begin{equation}
+  \sum_{\vecl \in \mathbb{Z}^d} J(\vecm,\vecl) = 1
+\end{equation}
+La master equation discreta si scrive allora come
+\begin{equation}
+  P(\vecm,n+1) = \sum_{\vecl \in \mathbb{Z}^d} P(\vecm-\vecl,n)\, J(\vecm-\vecl,\vecl)
+\end{equation}
+e, sottraendo $P(\vecm,n) = P(\vecm,n)\sum_{\vecl} J(\vecm,\vecl)$, si ottiene la forma in bilancio:
+\begin{align}
+  P(\vecm,n+1) - P(\vecm,n)
+  &= \sum_{\vecl \in \mathbb{Z}^d} \Bigl[
+       P(\vecm-\vecl,n)\, J(\vecm-\vecl,\vecl)
+       - P(\vecm,n)\, J(\vecm,\vecl)
+     \Bigr]
+\end{align}
+
+\paragraph{Grandezze locali sul reticolo.}
+A partire dal sito generico $\vecm$, si definiscono:
+\begin{itemize}
+  \item \textbf{Spostamento medio locale} $c_\alpha(\vecm)$ (non nullo per non isotropia; dipendente da $\vecm$ per non omogeneità):
+  \begin{equation}
+    c_\alpha(\vecm) = \sum_{\vecl \in \mathbb{Z}^d} J(\vecm,\vecl)\, l_\alpha
+  \end{equation}
+  \item \textbf{Covarianza degli spostamenti / tensore di diffusione reticolare} $\nu_{\alpha\beta}(\vecm)$:
+  \begin{equation}
+    \nu_{\alpha\beta}(\vecm)
+    = \frac{1}{2}\sum_{\vecl \in \mathbb{Z}^d}
+      \bigl[l_\alpha - c_\alpha(\vecm)\bigr]\bigl[l_\beta - c_\beta(\vecm)\bigr]\, J(\vecm,\vecl)
+  \end{equation}
+\end{itemize}
+
+
+Introduciamo le densità riscalate (adimensionali) per passare alle variabili fisiche $\vecx = a\vecm$ e $t = n\delta$ (argomenti delle densità riscalate):
+\begin{equation}
+  P_{(a)}(\vecx,t) := \frac{1}{a^d}\, P\!\left(\frac{\vecx}{a}, \frac{t}{\delta}\right),
+  \qquad
+  J_{(a)}(\vecx,a\vecl) := J\!\left(\frac{\vecx}{a}, \vecl\right)
+\end{equation}
+Riscrivendo la master equation in bilancio in termini di $P_{(a)}$ e $J_{(a)}$:
+\begin{equation}
+  P_{(a)}(\vecx,t+\delta) - P_{(a)}(\vecx,t)
+  = \sum_{\vecl \in \mathbb{Z}^d} \Bigl[
+      P_{(a)}(\vecx-a\vecl,t)\, J_{(a)}(\vecx-a\vecl,a\vecl)
+      - P_{(a)}(\vecx,t)\, J_{(a)}(\vecx,a\vecl)
+    \Bigr]
+\end{equation}
+Introduciamo una funzione ausiliaria:
+\begin{equation}
+  P_{(a)}(\vecx,t+\delta) - P_{(a)}(\vecx,t)
+  = \sum_{\vecl \in \mathbb{Z}^d} \bigl[F_{\vecl}(\vecx-a\vecl,t) - F_{\vecl}(\vecx,t)\bigr],
+  \qquad F_{\vecl}(\vecx,t) := J_{(a)}(\vecx,a\vecl)\, P_{(a)}(\vecx,t)
+\end{equation}
+Sviluppando in serie di Taylor i termini temporali e spaziali:
+\begin{align}
+  P_{(a)}(\vecx,t+\delta) - P_{(a)}(\vecx,t)
+  &= \delta\,\partial_t P_{(a)}(\vecx,t) + O(\delta^2) \\
+  F_{\vecl}(\vecx-a\vecl,t) - F_{\vecl}(\vecx,t)
+  &= -a \sum_{\alpha=1}^d l_\alpha\,\partial_{x_\alpha} F_{\vecl}(\vecx,t)
+     + \frac{a^2}{2}\sum_{\alpha,\beta=1}^d l_\alpha l_\beta\,\partial_{x_\alpha}\partial_{x_\beta} F_{\vecl}(\vecx,t)
+     + O(a^3)
+\end{align}
+Sostituendo nell'equazione precedente, portando fuori le derivate e dividendo per $\delta$:
+\begin{align}
+  \partial_t P_{(a)}(\vecx,t) + O(\delta)
+  &= -\frac{a}{\delta}\sum_{\alpha=1}^d \partial_{x_\alpha}\!\left[
+       \sum_{\vecl \in \mathbb{Z}^d} l_\alpha\, J_{(a)}(\vecx,a\vecl)\, P_{(a)}(\vecx,t)
+     \right] \nonumber\\
+  &\quad + \frac{a^2}{2\delta}\sum_{\alpha,\beta=1}^d \partial_{x_\alpha}\partial_{x_\beta}\!\left[
+       \sum_{\vecl \in \mathbb{Z}^d} l_\alpha l_\beta\, J_{(a)}(\vecx,a\vecl)\, P_{(a)}(\vecx,t)
+     \right]
+     + O\!\left(\frac{a^3}{\delta}\right)
+\end{align}
+Passando al limite $a,\delta \to 0$ con il vincolo di scaling diffusivo $\delta \sim a^2$, si ottiene l'equazione di Fokker--Planck generale\footnote{%
+Si omette il pedice $(a)$ sulle densità riscalate: d'ora in poi l'indicazione sarà implicita negli argomenti delle funzioni.}:
+\begin{equation}
+  \partial_t P(\vecx,t)
+  = -\sum_{\alpha=1}^d \partial_{x_\alpha}\bigl[\bar{v}_\alpha(\vecx)\,P(\vecx,t)\bigr]
+  + \sum_{\alpha,\beta=1}^d \partial_{x_\alpha}\partial_{x_\beta}\bigl[D_{\alpha\beta}(\vecx)\,P(\vecx,t)\bigr]
+\end{equation}
+
+\paragraph{Definizione di limite della velocità di drift e del tensore di diffusione.}
+I coefficienti macroscopici sono definiti dai limiti:
+\begin{equation}
+  \bar{v}_\alpha(\vecx)
+  = \lim_{a,\delta\to 0} \frac{a}{\delta}\sum_{\vecl \in \mathbb{Z}^d} l_\alpha\, J_{(a)}(\vecx,a\vecl),
+  \qquad
+  D_{\alpha\beta}(\vecx)
+  = \lim_{a,\delta\to 0} \frac{a^2}{2\delta}\sum_{\vecl \in \mathbb{Z}^d} l_\alpha l_\beta\, J_{(a)}(\vecx,a\vecl)
+\end{equation}
+\begin{oss}[Collegamento con i momenti locali]
+In termini delle grandezze reticolari introdotte sopra, $\sum_{\vecl} l_\alpha J_{(a)} \leftrightarrow c_\alpha$, mentre il secondo momento $\sum_{\vecl} l_\alpha l_\beta J_{(a)}$ coincide con $2\nu_{\alpha\beta}$ quando lo spostamento medio locale è nullo ($c_\alpha = 0$), e in generale include il contributo di drift $c_\alpha c_\beta$ (che nel limite continuo con $\delta \sim a^2$ è di ordine superiore rispetto ai termini trattenuti in $\bar{v}_\alpha$ e $D_{\alpha\beta}$).
+\end{oss}
+
+\paragraph{Casi particolari dell'equazione di Fokker--Planck.}
+Sotto la convenzione di Einstein sugli indici ripetuti (con $\partial_\alpha \equiv \partial_{x_\alpha}$), l'equazione di Fokker--Planck generale si riduce ai seguenti regimi:
+\begin{itemize}
+  \item \textbf{Caso omogeneo:} la probabilità di transizione dipende solo dal salto, $J(\vecm-\vecl,\vecl) = J(\vecl)$, quindi $J_{(a)}(\vecx-a\vecl,a\vecl) = J_{(a)}(a\vecl)$ e i coefficienti sono costanti nello spazio ($\bar{v}_\alpha(\vecx) = \bar{v}_\alpha$, $D_{\alpha\beta}(\vecx) = D_{\alpha\beta}$):
+  \begin{equation}
+    \partial_t P(\vecx,t) = -\bar{v}_\alpha\,\partial_\alpha P(\vecx,t) + D_{\alpha\beta}\,\partial_\alpha\partial_\beta P(\vecx,t)
+  \end{equation}
+  \item \textbf{Caso isotropo:} la probabilità di transizione dipende solo dal modulo del salto, $J_{(a)}(\vecx,a\vecl) = J_{(a)}(\vecx,\|\vecl\|)$, per cui il tensore di diffusione è diagonale ($D_{\alpha\beta}(\vecx) = D_{\alpha\alpha}(\vecx)\,\delta_{\alpha\beta}$, senza somma su $\alpha$ nella scrittura esplicita della diagonale):
+  \begin{equation}
+    \partial_t P(\vecx,t) = -\partial_\alpha\bigl[\bar{v}_\alpha(\vecx)\,P(\vecx,t)\bigr]
+    + \partial_\alpha^2\bigl[D_{\alpha\alpha}(\vecx)\,P(\vecx,t)\bigr]
+  \end{equation}
+  \item \textbf{Caso omogeneo e isotropo:} con $\bar{v}_\alpha$ costante e $D_{\alpha\beta} = D\,\delta_{\alpha\beta}$:
+  \begin{equation}
+    \partial_t P(\vecx,t) = -\bar{v}_\alpha\,\partial_\alpha P(\vecx,t) + D\,\partial_\alpha^2 P(\vecx,t)
+  \end{equation}
+\end{itemize}
+
+\subsection{Equazione di continuità e soluzioni stazionarie in 1D}
+Riscrivendo l'equazione di Fokker--Planck generale come $\partial_t P = -\nabla \cdot \vecJ$, si identifica la corrente di probabilità (un vettore, da non confondere con la funzione di transizione $J$) di componente
+\begin{equation}
+  J_\alpha(\vecx,t) =
+  \tikz[baseline=(driftJ.base)]{\node[draw=blue!70!black,fill=blue!8,rounded corners=2pt,inner sep=2pt](driftJ){$\bar{v}_\alpha(\vecx,t)\,P(\vecx,t)$};}
+  -
+  \tikz[baseline=(diffJ.base)]{\node[draw=teal!70!black,fill=teal!8,rounded corners=2pt,inner sep=2pt](diffJ){$\displaystyle\sum_{\beta=1}^d \partial_{x_\beta}\bigl[D_{\alpha\beta}(\vecx,t)\,P(\vecx,t)\bigr]$};}
+\end{equation}
+\begin{tikzpicture}[overlay,remember picture]
+  \node[anchor=north,align=center,font=\small,blue!70!black] (lblDriftJ) at ([yshift=-1.05cm]driftJ.south) {Componente\\deterministica};
+  \node[anchor=north,align=center,font=\small,teal!70!black] (lblDiffJ) at ([yshift=-1.05cm]diffJ.south) {Componente\\casuale};
+  \draw[-{Stealth[length=5pt]},thick,blue!70!black] (lblDriftJ.north) -- (driftJ.south);
+  \draw[-{Stealth[length=5pt]},thick,teal!70!black] (lblDiffJ.north) -- (diffJ.south);
+\end{tikzpicture}
+
+Per verificarlo basta raccogliere la derivata parziale $\partial_{x_\alpha}$ (per linearità):
+\[
+\begin{aligned}
+  \partial_t P(\vecx,t)
+  &= -\sum_{\alpha=1}^d \partial_{x_\alpha}\bigl[\bar{v}_\alpha(\vecx)\,P(\vecx,t)\bigr]
+     + \sum_{\alpha,\beta=1}^d \partial_{x_\alpha}\partial_{x_\beta}\bigl[D_{\alpha\beta}(\vecx)\,P(\vecx,t)\bigr] \\
+  &= -\sum_{\alpha=1}^d \partial_{x_\alpha}\!\Bigl[\bar{v}_\alpha(\vecx)\,P(\vecx,t)
+     - \sum_{\beta=1}^d \partial_{x_\beta}\bigl[D_{\alpha\beta}(\vecx)\,P(\vecx,t)\bigr]\Bigr] \\
+  &= -\nabla \cdot \vecJ(\vecx,t)
+\end{aligned}
+\]
+
+Nel caso omogeneo e isotropo ($\bar{v}_\alpha = \text{cost}$, $D_{\alpha\beta} = D\delta_{\alpha\beta}$), la corrente si riduce a
+\begin{equation}
+  \vecJ(\vecx,t) = \bar{\mathbf{v}}\,P(\vecx,t) - D\nabla P(\vecx,t)
+  = P(\vecx,t)\bigl[\bar{\mathbf{v}} - D\nabla \ln P(\vecx,t)\bigr]
+\end{equation}
+dove $\mathbf{w}(\vecx,t) = \bar{\mathbf{v}} - D\nabla \ln P(\vecx,t)$ rappresenta il campo di velocità effettivo, che tiene conto sia del drift sia della diffusione.
+
+\paragraph{Soluzioni stazionarie in 1D.}
+Uno stato stazionario ($\partial_t P_0 = 0$, con $P_0(x)$ costante nel tempo) in presenza di condizioni al bordo a corrente nulla agli estremi dell'intervallo (eventualmente all'infinito) implica $J_0(x) = 0$ in tutto il dominio:
+\begin{equation}
+  0 = \bar{v}(x)\,P_0(x) - \frac{\dd}{\dd x}\bigl[D(x)\,P_0(x)\bigr]
+\end{equation}
+Sviluppando la derivata del prodotto,
+\begin{equation}
+  \bar{v}(x)\,P_0(x) - \frac{\dd D}{\dd x}\,P_0(x) - D(x)\,\frac{\dd P_0}{\dd x} = 0
+  \implies \left[\bar{v}(x) - \frac{\dd D}{\dd x}\right] P_0(x) = D(x)\,\frac{\dd P_0}{\dd x}
+\end{equation}
+e separando le variabili:
+\begin{equation}
+  \frac{\dd P_0}{P_0} = \frac{\bar{v}(x)}{D(x)}\,\dd x - \frac{\dd D}{D(x)}
+\end{equation}
+Integrando tra $x_0$ e $x$:
+\begin{equation}
+  \ln\!\frac{P_0(x)}{P_0(x_0)} = \int_{x_0}^x \frac{\bar{v}(y)}{D(y)}\,\dd y - \ln\!\frac{D(x)}{D(x_0)}
+\end{equation}
+da cui si ottiene la soluzione stazionaria generale:
+\begin{equation}
+  P_0(x) = P_0(x_0)\,\frac{D(x_0)}{D(x)}\exp\!\left(\int_{x_0}^x \frac{\bar{v}(y)}{D(y)}\,\dd y\right)
+  = \frac{C}{D(x)}\exp\!\left(\int_{x_0}^x \frac{\bar{v}(y)}{D(y)}\,\dd y\right)
+\end{equation}
+con la costante $C = P_0(x_0)D(x_0)$ determinata dalla normalizzazione $\int P_0(x)\,\dd x = 1$.
+
+\paragraph{Caso $D$ costante e distribuzione di Boltzmann.}
+Se $D$ è costante, $\frac{\dd D}{\dd x} = 0$, quindi $\frac{\dd P_0}{P_0} = \frac{1}{D}\bar{v}(x)\,\dd x$ e
+\begin{equation}
+  P_0(x) = P_0(x_0)\exp\!\left[\frac{1}{D}\int_{x_0}^x \bar{v}(y)\,\dd y\right]
+\end{equation}
+Con $\bar{v}(x) = -\mu \phi'(x)$ e $D = \mu k_B T$, si ritrova la distribuzione di Boltzmann $P_0(x) \propto \exp\bigl(-\phi(x)/(k_B T)\bigr)$. In generale, la dinamica transiente resta descritta dal propagatore gaussiano (in cui il coefficiente di diffusione può anche dipendere dal tempo):
+\begin{equation}
+  P(x,t \mid x_0,t_0) = \frac{1}{\sqrt{4\pi D(t-t_0)}}
+  \exp\!\left[-\frac{\bigl(x - x_0 - \bar{v}(t-t_0)\bigr)^2}{4D(t-t_0)}\right]
+\end{equation}
+
+% =========================================================================
+\subsection{Trappole e rotazione di Wick}
+% =========================================================================
+
+Partendo da un mezzo omogeneo e isotropo e aggiungendo trappole con probabilità locale di scomparsa $W(\vecm)$ (che rendono il mezzo effettivamente non omogeneo), la master equation assume la seguente forma:
+\begin{equation}
+  P(\vecm,n+1)
+  = \sum_{\vecl \in \mathbb{Z}^d} J(\vecl)\,P(\vecm-\vecl,n)
+    - W(\vecm)\sum_{\vecl \in \mathbb{Z}^d} J(\vecl)\,P(\vecm-\vecl,n)
+\end{equation}
+Sottraendo $P(\vecm,n)$ e passando alle variabili riscalate $\vecx = a\vecm$ e $t = n\delta$ nel limite diffusivo $a,\delta \to 0$ ($\delta \sim a^2$), il primo termine riproduce la diffusione $D\nabla^2 P(\vecx,t)$ mentre il contributo di assorbimento scala come $\frac{1}{\delta} W(\vecx/a)\, P(\vecx,t) \to \alpha\, V(\vecx)\, P(\vecx,t)$, dove $V(\vecx)$ è inizialmente il riscalamento continuo di $W(\vecm)$ ($[V] = \mathrm{T}^{-1}$) e $\alpha > 0$ è la costante di scala associata:
+\begin{equation}
+  \partial_t P(\vecx,t) = D\nabla^2 P(\vecx,t) - \alpha\, V(\vecx)\,P(\vecx,t)
+\end{equation}
+Identificando $D = \frac{\hbar}{2m}$ e operando la rotazione di Wick $t = \ii\tau$ (tempo immaginario), con $\Psi(\vecx,\tau) = P(\vecx,\ii\tau)$ si ottiene
+\begin{equation}
+  \ii\hbar\,\partial_\tau \Psi(\vecx,\tau)
+  = \left(-\frac{\hbar^2}{2m}\nabla^2 + \alpha\hbar\, V(\vecx)\right)\Psi(\vecx,\tau)
+\end{equation}
+Definendo il potenziale efficace con dimensioni di energia $V_{\mathrm{qm}}(\vecx) := \alpha\hbar\, V(\vecx)$ (ossia scegliendo il fattore di conversione adeguato a ricostruire la scala energetica quantistica), si ritrova l'equazione di Schrödinger:
+\begin{equation}
+  \ii\hbar\,\partial_\tau \Psi(\vecx,\tau)
+  = \left(-\frac{\hbar^2}{2m}\nabla^2 + V_{\mathrm{qm}}(\vecx)\right)\Psi(\vecx,\tau)
+\end{equation}
+Sviluppando in autofunzioni dell'Hamiltoniana,
+\begin{equation}
+  P(\vecx,t) = \sum_{n} c_n\, u_n(\vecx)\,\ee^{-E_n t/\hbar}
+\end{equation}
+per tempi lunghi domina il modo fondamentale (con energia $E_0$), che ha il tempo di rilassamento più lungo ($\tau_n \propto E_n^{-1}$). La probabilità di sopravvivenza
+\begin{equation}
+  P_{\mathrm{surv}}(t) = \int \dd^d\vecx\,P(\vecx,t)
+\end{equation}
+decresce in generale per effetto delle trappole (la normalizzazione si conserva solo se $E_0 = 0$).
+
+\paragraph{Buca di potenziale infinita in 1D.}
+Consideriamo la buca
+\begin{equation}
+  V_{\mathrm{qm}}(x) =
+  \begin{cases}
+    0 & |x| < \dfrac{L}{2}\\[6pt]
+    +\infty & \text{altrimenti}
+  \end{cases}
+\end{equation}
+Con $D = \hbar/(2m)$, il modo fondamentale ha energia $E_0 = \frac{\pi^2\hbar^2}{2mL^2} = \frac{\pi^2 D}{L^2}\hbar$, frequenza di decadimento $\frac{E_0}{\hbar} = \frac{\pi^2 D}{L^2}$ e tempo di rilassamento $\tau_0 = \frac{L^2}{\pi^2 D}$, sicché per tempi lunghi $P_{\mathrm{surv}}(t) \sim \ee^{-t/\tau_0}$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \draw[->] (-3.5,0) -- (3.5,0) node[right] {$x$};
+  \draw[->] (0,-0.3) -- (0,2.8) node[above] {$V_{\mathrm{qm}}(x)$};
+  \draw[very thick,red!70!black] (-3.5,2.5) -- (-1.6,2.5) -- (-1.6,0) -- (1.6,0) -- (1.6,2.5) -- (3.5,2.5);
+  \node[below] at (-1.6,0) {$-L/2$};
+  \node[below] at (1.6,0) {$+L/2$};
+  \node[above,red!70!black] at (-2.55,2.5) {$+\infty$};
+  \node[above,red!70!black] at (2.55,2.5) {$+\infty$};
+\end{tikzpicture}
+\end{center}
+
+% =========================================================================
+\section{Moto browniano e diffusione di Einstein}
+% =========================================================================
+
+\subsection{Equazione di Langevin e relazione difluttuazione--dissipazione}
+Nel 1827 Robert Brown osservò il moto irregolare di granelli di polline sospesi in acqua; nel 1905 Albert Einstein ne fornì la spiegazione microscopica riconducendolo agli urti con le molecole del fluido. In una descrizione puramente dissipativa, una particella di massa $m$ soggetta ad attrito viscoso $-\xi v$ (con $\xi$ stimabile tramite la legge di Stokes) rilasserebbe esponenzialmente con tempo caratteristico $\tau = m/\xi$, violando nel limite asintotico il teorema di equipartizione $\avg{v^2} = k_B T / m$. Per preservare l'equilibrio termodinamico si introduce quindi una forza fluttuante $\delta F_{\text{col}}(t)$ a media nulla e correlazione impulsiva:
+\begin{equation}
+  \avg{\delta F_{\text{col}}(t)} = 0,
+  \qquad
+  \avg{\delta F_{\text{col}}(t)\,\delta F_{\text{col}}(s)} = 2B\,\delta(t-s)
+\end{equation}
+L'equazione di Langevin è
+\begin{equation}
+  m\frac{\dd v}{\dd t} = -\xi v + \delta F_{\text{col}}(t)
+  \iff \frac{\dd v}{\dd t} = -\frac{v}{\tau} + \frac{1}{m}\delta F_{\text{col}}(t)
+\end{equation}
+con soluzione esplicita:
+\begin{equation}
+  v(t) = v(0)\ee^{-t/\tau} + \frac{1}{m}\int_0^t \dd s\, \ee^{-(t-s)/\tau}\,\delta F_{\text{col}}(s)
+\end{equation}
+\paragraph{Calcolo della media $\avg{v(t)}$.}
+\begin{equation}
+\begin{aligned}
+  \avg{v(t)}
+  &= \avg{v(0)\ee^{-t/\tau}} + \frac{1}{m}\int_0^t \dd s\, \ee^{-(t-s)/\tau}\avg{\delta F_{\text{col}}(s)} \\
+  &= v(0)\ee^{-t/\tau}
+\end{aligned}
+\end{equation}
+
+\paragraph{Calcolo del momento secondo $\avg{v^2(t)}$.}
+Elevando al quadrato $v(t)$ e prendendo la media d'insieme, i termini misti si annullano poiché $\avg{v(0)\,\delta F_{\text{col}}(s)} = v(0)\avg{\delta F_{\text{col}}(s)} = 0$:
+\begin{equation}
+\begin{aligned}
+  \avg{v^2(t)}
+  &= v(0)^2\ee^{-2t/\tau}
+     + \frac{2\,v(0)\ee^{-t/\tau}}{m}\int_0^t \dd s\, \ee^{-(t-s)/\tau}\avg{\delta F_{\text{col}}(s)} \\
+  &\quad + \frac{1}{m^2}\int_0^t \dd s \int_0^t \dd s'\,
+     \ee^{-(t-s)/\tau}\ee^{-(t-s')/\tau}\avg{\delta F_{\text{col}}(s)\,\delta F_{\text{col}}(s')}
+\end{aligned}
+\end{equation}
+Sostituendo la correlazione impulsiva $\avg{\delta F_{\text{col}}(s)\,\delta F_{\text{col}}(s')} = 2B\,\delta(s-s')$ e integrando su $s'$ (con $s \in [0,t]$):
+\begin{equation}
+\begin{aligned}
+  \avg{v^2(t)}
+  &= v(0)^2\ee^{-2t/\tau}
+     + \frac{2B}{m^2}\ee^{-2t/\tau}\int_0^t \dd s \int_0^t \dd s'\,
+       \ee^{(s+s')/\tau}\,\delta(s-s') \\
+  &= v(0)^2\ee^{-2t/\tau}
+     + \frac{2B}{m^2}\ee^{-2t/\tau}\int_0^t \dd s\, \ee^{2s/\tau} \\
+  &= \left[v(0)^2 - \frac{B\tau}{m^2}\right]\ee^{-2t/\tau} + \frac{B\tau}{m^2}
+\end{aligned}
+\end{equation}
+
+Imponendo il teorema di equipartizione nel limite stazionario, $\lim_{t\to\infty}\avg{v^2(t)} = \frac{k_B T}{m}$, si ottiene la \textbf{relazione di fluttuazione--dissipazione}:
+\begin{equation}
+  \frac{B\tau}{m^2} = \frac{B}{m\xi} = \frac{k_B T}{m}
+  \implies B = k_B T\xi
+\end{equation}
+
+\begin{oss}[Scale temporali e descrizione effettiva]
+Il moto browniano emerge da fenomeni che operano su scale temporali nettamente separate:
+\begin{itemize}
+  \item \textbf{Collisioni discrete:} secondo la teoria cinetica, gli urti delle molecole del fluido (ad esempio l'acqua) avvengono su scale dell'ordine di $10^{-14}\text{--}10^{-12}\,\text{s}$.
+  \item \textbf{Dissipazione continua:} il tempo caratteristico di perdita di memoria della velocità iniziale, $\tau = m/\xi \sim 10^{-7}\text{--}10^{-5}\,\text{s}$, è sufficientemente lungo da includere l'effetto cumulativo di moltissimi urti asimmetrici.
+\end{itemize}
+Su questa scala osservativa le fluttuazioni residue sono approssimate da un processo stocastico a memoria nulla (rumore bianco). Si parla di \textbf{descrizione effettiva} perché il modello trattiene solo i gradi di libertà macroscopici rilevanti (posizione e velocità del granello), comprimendo i dettagli microscopici non risolti in pochi parametri ($\xi$, $B$, $T$); la consistenza termodinamica impone che tali parametri non siano indipendenti, tramite la relazione di fluttuazione--dissipazione.
+\end{oss}
+
+\subsection{Spostamento quadratico medio (MSD) e relazione di Einstein}
+Partiamo dall'identità algebrica
+\begin{equation}
+  x\ddot{x} = \frac{1}{2}\frac{\dd^2}{\dd t^2}(x^2) - \dot{x}^2
+\end{equation}
+Moltiplicando l'equazione di Langevin $m\ddot{x} = -\xi\dot{x} + \delta F_{\text{col}}(t)$ per $x$ e sostituendo $x\ddot{x}$, otteniamo:
+\begin{equation}
+\begin{aligned}
+  \frac{m}{2}\frac{\dd^2}{\dd t^2}(x^2) - m\dot{x}^2
+  &= -\xi\, x\dot{x} + x\,\delta F_{\text{col}}(t) \\
+  &= -\frac{\xi}{2}\frac{\dd}{\dd t}(x^2) + x\,\delta F_{\text{col}}(t)
+\end{aligned}
+\end{equation}
+Prendendo la media d'insieme, il termine di correlazione $\avg{x(t)\,\delta F_{\text{col}}(t)}$ si annulla per causalità (il rumore in $t$ è incorrelato con la posizione raggiunta fino all'istante $t$, o comunque per media nulla del rumore impulsivo rispetto alla storia passata), mentre per il teorema di equipartizione vale $m\avg{\dot{x}^2} = m\avg{v^2} = k_B T$:
+\begin{equation}
+  \frac{m}{2}\frac{\dd^2}{\dd t^2}\avg{x^2(t)}
+  = -\frac{\xi}{2}\frac{\dd}{\dd t}\avg{x^2(t)} + k_B T
+\end{equation}
+Dividendo per $m/2$ e ricordando la definizione del tempo di rilassamento $\tau = m/\xi$ , si ottiene l'equazione differenziale per $Y(t) := \frac{\dd}{\dd t}\avg{x^2(t)}$:
+\begin{equation}
+  \frac{\dd Y}{\dd t} = -\frac{1}{\tau}\,Y(t) + \frac{2k_B T}{m}
+\end{equation}
+Imponendo la condizioni iniziali $x(0) = 0$, da cui $Y(0) = 0$, si ottiene la soluzione:
+\begin{equation}
+  Y(t) = \frac{2k_B T}{m}\,\tau\Bigl(1 - \ee^{-t/\tau}\Bigr)
+\end{equation}
+Integrando nuovamente con $\avg{x^2(0)} = 0$:
+\begin{equation}
+\begin{aligned}
+  \avg{x^2(t)}
+  &= \frac{2k_B T}{m}\,\tau \int_0^t \dd s\,\Bigl(1 - \ee^{-s/\tau}\Bigr) \\
+  &= \frac{2k_B T}{m}\,\tau\Bigl[t - \tau\bigl(1 - \ee^{-t/\tau}\bigr)\Bigr]
+\end{aligned}
+\end{equation} 
+
+\begin{itemize}
+  \item \textbf{Regime inerziale ($t \ll \tau$):} espandendo l'esponenziale fino al terzo ordine si ha
+  \begin{equation}
+    t - \tau\bigl(1 - \ee^{-t/\tau}\bigr)
+    = t - \tau\left(\frac{t}{\tau} - \frac{t^2}{2\tau^2} + \dots\right)
+    \simeq \frac{t^2}{2\tau}
+  \end{equation}
+  e quindi $\avg{x^2(t)} \simeq \frac{k_B T}{m}\,t^2 = \avg{v^2}\,t^2$ (moto balistico).
+  \item \textbf{Regime diffusivo ($t \gg \tau$):} il termine esponenziale è trascurabile, per cui
+  \begin{equation}
+    \avg{x^2(t)} \simeq \frac{2k_B T}{m}\,\tau\, t = \frac{2k_B T}{\xi}\, t = 2Dt
+  \end{equation}
+  da cui la \textbf{relazione di Einstein} (usando $B = k_B T\xi$):
+  \begin{equation}
+    D = \frac{k_B T}{\xi} = \frac{B}{\xi^2}
+  \end{equation}
+\end{itemize}
+
+\subsection{Limite overdamped e forza esterna}
+In presenza di una forza esterna $F(x) = -\phi'(x)$, nel limite di forte smorzamento ($m\dot{v} \to 0$) e introducendo la mobilità $\mu = 1/\xi$, si ottiene:
+\begin{equation}
+  \frac{\dd x}{\dd t} = \mu F(x) + \eta(t),
+  \qquad \eta(t) = \frac{\delta F_{\text{col}}(t)}{\xi},
+  \qquad \avg{\eta(t)\eta(s)} = 2D\,\delta(t-s)
+\end{equation}
+In una trappola armonica $F(x) = -Kx$, la distribuzione stazionaria è gaussiana: $P_0(x) \propto \exp\bigl(-Kx^2/(2k_B T)\bigr)$.
+
+\begin{oss}[Regime aristotelico]
+Nel limite \emph{overdamped} ($t \gg \tau = m/\xi$) la velocità non ha propria memoria e si adatta istantaneamente alla forza netta, come nella fisica aristotelica dove una forza impone una velocità anziché un'accelerazione.
+\end{oss}
+
+\end{document}
