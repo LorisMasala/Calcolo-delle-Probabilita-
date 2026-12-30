@@ -2,7 +2,53 @@
 build/
 /build/
 
-# Segreti
+# Capitoli generati e lista dinamica
+capitoli/
+capitoli_list.tex
+
+# Script di estrazione
+estrai_capitoli.py
+
+# File ausiliari di LaTeX / latexmk
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.xdv
+
+# PDF: ignora tutto tranne main.pdf e i PDF delle lezioni
+*.pdf
+!main.pdf
+!1_Introduzione.pdf
+!2_LGN_TLC.pdf
+!4_RandomWalk.pdf
+!5_FunzioniGeneratrici_CateneMarkov.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Segreti e file di sistema
 .env
 .env.*
 !.env.example
+.DS_Store
+Thumbs.db
+# Sorgenti libro da ignorare
+main.tex
+preambolo.tex
