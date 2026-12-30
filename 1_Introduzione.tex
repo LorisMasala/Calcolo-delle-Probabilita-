@@ -11,7 +11,6 @@
 \usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc,decorations.pathreplacing}
 \usepackage{microtype}
 \usepackage{hyperref}
-\usetikzlibrary{arrows.meta,calc}
 
 \hypersetup{
   colorlinks=true,
@@ -48,8 +47,13 @@
 % =========================================================================
 
 \subsection{Assiomi della probabilit\`a e conseguenze}
-Sia $\Omega$ uno spazio campionario discreto (finito o numerabile) e $\mathcal{F} \subseteq \mathcal{P}(\Omega)$ una famiglia di eventi\footnote{%
-Per semplicità possiamo porre $\mathcal{F} \equiv \mathcal{P}(\Omega)$, dunque considerare come eventi tutti i sottoinsiemi di $\Omega$} (una $\sigma$-algebra, tale che $\emptyset \in \mathcal{F}$, chiusa rispetto al complementare e rispetto alle unioni numerabili). Una probabilit\`a \`e una funzione $P : \mathcal{F} \to [0,1]$ che soddisfa:
+Sia $\Omega$ uno spazio campionario discreto (finito o numerabile) e 
+$\mathcal{F} \subseteq \mathcal{P}(\Omega)$ una famiglia di eventi (una $\sigma$-algebra, tale che $\emptyset \in \mathcal{F}$, chiusa rispetto al complementare e rispetto alle unioni numerabili)\footnote{%
+Tali ipotesi, apparentemente tecniche, servono a qualcosa\dots \\
+Dato un evento $E \in \mathcal{F}$, ci serve che anche $E^c \equiv ( \Omega \setminus E ) \, \in \mathcal{F}$ in maniera tale che $P(E)$ e $P(E^c)$, rispettivamente la probabilità che si realizzi o che non si realizzi $E$, siano ben definite.
+Data una successione di eventi, vorremo anche poter definire la probabilità che si verifichi un qualche evento della successione.
+}.
+Una probabilit\`a \`e una funzione $P : \mathcal{F} \to \mathbb{R}$ che soddisfa:
 \begin{enumerate}
   \item \textbf{Non negativit\`a:} $P(E) \ge 0$ per ogni $E \in \mathcal{F}$;
   \item \textbf{Normalizzazione:} $P(\Omega) = 1$;
@@ -58,11 +62,16 @@ Per semplicità possiamo porre $\mathcal{F} \equiv \mathcal{P}(\Omega)$, dunque 
     P\!\left(\bigcup_{n\in\mathbb{N}} A_n\right) = \sum_{n\in\mathbb{N}} P(A_n)
   \end{equation}
 \end{enumerate}
-
-Nel caso finito o numerabile, la probabilit\`a \`e univocamente determinata dalla densit\`a di probabilit\`a sui singoletti $p(\omega) = P(\{\omega\})$ tramite $P(A) = \sum_{\omega\in A} p(\omega)$ per ogni $A \subseteq \Omega$, con condizione di normalizzazione $\sum_{\omega\in\Omega} p(\omega) = 1$.
+D'ora in avanti assumeremo $\Omega$ al più numerabile e $\mathcal{F} = \mathcal{P}(\Omega)$\footnote{%
+Tecnicamente si dice che $\mathcal{F}=\mathcal{P}(\Omega)$ \`e la $\sigma$-algebra generata dai singoletti di $\Omega$.
+}, quindi gli eventi si raccolgono nell'insieme di tutti i sottoinsiemi di $\Omega$, compresi i singoletti e l'insieme vuoto.
+In questo contesto, 
+la probabilit\`a \`e univocamente determinata dalla densit\`a di probabilit\`a sui singoletti $p(\omega) = P(\{\omega\})$ tramite $P(A) = \sum_{\omega\in A} p(\omega)$ per ogni $A \subseteq \Omega$, con condizione di normalizzazione $\sum_{\omega\in\Omega} p(\omega) = 1$.
 
 \begin{oss}[Nullit\`a dell'insieme vuoto e additivit\`a finita]
-  Ponendo $A_n = \emptyset$ per ogni $n \in \mathbb{N}$ nella $\sigma$-additivit\`a si ottiene $x = P(\emptyset) = \sum_{n\in\mathbb{N}} x$, da cui $P(\emptyset) = 0$. L'additivit\`a finita segue estendendo una successione finita $A_1,\dots,A_k$ con $A_n = \emptyset$ per $n>k$.
+  Ponendo $A_n = \emptyset$ per ogni $n \in \mathbb{N}$ nella $\sigma$-additivit\`a si ottiene $x = P(\emptyset) = \sum_{n\in\mathbb{N}} x$, da cui $P(\emptyset) = 0$.
+  Si verifica anche che $P(A) \in [0,1]$, poich\'e $1 = P(\Omega) = P(A \cup A^c) = P(A) + P(A^c)$ e $P(A^c) \ge 0$, da cui $P(A) = 1 - P(A^c) \le 1$.
+  L'additivit\`a finita segue estendendo una successione finita $A_1,\dots,A_k$ con $A_n = \emptyset$ per $n>k$.
 \end{oss}
 
 Dall'additivit\`a finita seguono le identit\`a elementari:
@@ -80,35 +89,16 @@ Dall'additivit\`a finita seguono le identit\`a elementari:
 \end{oss}
 
 \begin{oss}[Funzione caratteristica/indicatrice di un insieme]
-  Nel caso continuo, usando la funzione caratteristica $\chi_A$, l'intersezione corrisponde al prodotto $\chi_{A\cap B}(x) = \chi_A(x)\chi_B(x)$.
+  In termini di funzioni caratteristiche vale $\chi_{A\cap B} = \chi_A \chi_B$ e $\chi_{A\cup B} = 1 - (1-\chi_A)(1-\chi_B) = \chi_A + \chi_B - \chi_A\chi_B$, da cui l'integrazione rispetto a $P$ riproduce la legge.
+  \begin{equation}
+    \begin{aligned}
+        P(A \cup B)
+        &= \sum_{x\in\Omega} \chi_{A\cup B}(x)\, P(\{x\}) \\
+        &= \sum_{x\in\Omega} \Big[\chi_A(x) + \chi_B(x) - \chi_A(x)\chi_B(x)\Big]\, P(\{x\}) \\
+        &= P(A) + P(B) - P(A\cap B)
+    \end{aligned}
+  \end{equation}
 \end{oss}
-\begin{center}
-\begin{tikzpicture}[scale=0.9]
-  % Spazio campionario Omega
-  \draw[rounded corners=6pt,thick] (-3.2,-1.9) rectangle (3.2,1.9);
-  \node[above left,inner sep=4pt] at (3.2,-1.9) {$\Omega$};
-
-  % Riempimento dei due insiemi A e H
-  \fill[blue!18] (-1.0,0) circle (1.25cm);
-  \fill[teal!18] (1.0,0) circle (1.25cm);
-
-  % Evidenziazione dell'intersezione A cap H
-  \begin{scope}
-    \clip (-1.0,0) circle (1.25cm);
-    \fill[teal!60!blue!45] (1.0,0) circle (1.25cm);
-  \end{scope}
-
-  % Contorni
-  \draw[thick,blue!70!black] (-1.0,0) circle (1.25cm);
-  \draw[thick,teal!70!black] (1.0,0) circle (1.25cm);
-
-  % Etichette
-  \node[blue!70!black,font=\bfseries] at (-1.75,1.25) {$A$};
-  \node[teal!70!black,font=\bfseries] at (1.75,1.25) {$H$};
-  \node[font=\small\bfseries] at (0,0) {$A\cap H$};
-\end{tikzpicture}
-\end{center}
-
 
 \subsection{Teorema di inclusione-esclusione}
 \subsubsection{Trattazione euristica per tre eventi}
@@ -119,7 +109,6 @@ Consideriamo l'unione di tre eventi $A, B, C \subseteq \Omega$. Sommando $P(A) +
   &= P(A) + P(B) - P(A\cap B) + P(C) - P\bigl((A\cap C)\cup(B\cap C)\bigr) \nonumber\\
   &= P(A) + P(B) + P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\cap B\cap C)
 \end{align}
-In termini di funzioni caratteristiche vale $\chi_{A\cap B} = \chi_A \chi_B$ e $\chi_{A\cup B} = 1 - (1-\chi_A)(1-\chi_B) = \chi_A + \chi_B - \chi_A\chi_B$, da cui l'integrazione rispetto a $P$ riproduce la legge.
 
 \begin{center}
 \resizebox{\textwidth}{!}{%
@@ -230,7 +219,7 @@ In termini di funzioni caratteristiche vale $\chi_{A\cap B} = \chi_A \chi_B$ e $
 }
 \end{center}
 
-\subsubsection{Dimostrazione per induzione (non in programma)}
+\subsubsection{*Dimostrazione per induzione}
 \begin{teo}[Inclusione-esclusione per $n$ eventi]
   Per $A_1,\dots,A_n \subseteq \Omega$,
   \begin{equation}
@@ -240,7 +229,7 @@ In termini di funzioni caratteristiche vale $\chi_{A\cap B} = \chi_A \chi_B$ e $
 \end{teo}
 
 \begin{proof}[Dimostrazione per induzione]
-  \textbf{Base ($n=2$).} Per l'additivit\`a su unioni disgiunte,
+  \textbf{Base ($n=2$).} Abbiamo già dimostrato che
   \[
     P(A_1 \cup A_2) = P(A_1) + P(A_2) - P(A_1 \cap A_2)
   \]
@@ -279,30 +268,35 @@ In termini di funzioni caratteristiche vale $\chi_{A\cap B} = \chi_A \chi_B$ e $
 
 \subsection{Probabilit\`a di intersezione di insiemi}
 \begin{defi}[Probabilit\`a condizionata]
-  Dati due eventi $A, H \subseteq \Omega$ con $P(H) > 0$, la \textbf{probabilit\`a condizionata} di $A$ dato $H$ \`e definita come
+  Dati due eventi $A, H \subseteq \Omega$ con $P(H) > 0$\footnote{%
+  L'insieme vuoto ha sempre probabilit\`a nulla ($P(\emptyset) = 0$), ma il viceversa non vale in generale:
+  anche nel caso discreto un evento non vuoto pu\`o avere probabilit\`a nulla (ad esempio un esito impossibile
+  con $P(\{\omega_0\}) = 0$). Nel caso continuo, invece, eventi possibili possono avere probabilit\`a nulla,
+  quindi la condizione $P(H) > 0$ va sempre tenuta presente per non dividere per zero.}, la \textbf{probabilit\`a condizionata} di $A$ dato $H$ \`e definita come
   \begin{equation}
     P(A \mid H) = \frac{P(A \cap H)}{P(H)}
   \end{equation}
   In generale la relazione non \`e simmetrica: $P(A \mid H) \neq P(H \mid A)$.
 \end{defi}
-La probabilit\`a congiunta / intersezione \`e data da
+La probabilit\`a dell'intersezione \`e data da
 \begin{equation}
   P(A \cap H) = P(H)\,P(A \mid H)
   \label{intersection}
 \end{equation}
 \begin{defi}[Eventi indipendenti]
-  Due eventi $A$ e $H$ si dicono \textbf{indipendenti} se il verificarsi di $H$ non altera la probabilit\`a di $A$, ovvero
+  Due eventi $A$ e $H$\footnote{%
+  Nei prossimi passaggi sarò meno puntiglioso, dunque invito il lettore a fare attenzione su eventuali e possibili divisioni per zero\dots} si dicono \textbf{indipendenti} se il verificarsi di $H$ non altera la probabilit\`a di $A$, ovvero
   \begin{equation}
     P(A \mid H) = P(A) \iff P(A \cap H) = P(A)\,P(H)
   \end{equation}
 \end{defi}
-Per una famiglia di eventi $B_1,\dots,B_n$ non autoescludenti, l'iterazione della'Eq. \eqref{intersection} fornisce la \textbf{formula di moltiplicazione} per l'intersezione:
+Per una famiglia di eventi $B_1,\dots,B_n$ non autoescludenti, l'iterazione dell'Eq.~\eqref{intersection} fornisce la \textbf{formula di moltiplicazione} per l'intersezione:
 \begin{align}
   P\!\left(\bigcap_{j=1}^n B_j\right)
   &= P\!\left(B_n \,\middle|\, \bigcap_{j=1}^{n-1} B_j\right) P\!\left(\bigcap_{j=1}^{n-1} B_j\right) \nonumber\\
   &= P\!\left(B_n \,\middle|\, \bigcap_{j=1}^{n-1} B_j\right) P\!\left(B_{n-1} \,\middle|\, \bigcap_{j=1}^{n-2} B_j\right) \cdots P(B_3 \mid B_2 \cap B_1)\,P(B_2 \mid B_1)\,P(B_1)
 \end{align}
-Aggiungendo l'ipotesi che gli eventi sono mutuamente indipendenti si ottine:
+Aggiungendo l'ipotesi che gli eventi sono mutuamente indipendenti si ottiene:
 \begin{equation}
     P\!\left(\bigcap_{j=1}^n B_j\right) = \prod_{j=1}^n P(B_j)
 \end{equation}
@@ -331,24 +325,25 @@ possiamo interpretare i termini come:
 
 \subsection{Esempi di inferenza}
 \subsubsection{Lancio di una moneta (scatola di monete)}
-Si consideri una scatola contenente due monete: una regolare ($H_1$, con $P_1(\text{testa}) = \tfrac{1}{2}$) e una truccata ($H_2$, con $P_2(\text{croce})$ assegnata, ad es. $\tfrac{3}{4}$ o il valore fissato negli appunti), con prior equiprobabili $P(H_1) = P(H_2) = \tfrac{1}{2}$. Pescata una moneta e osservato un esito $A$ (ad esempio testa o croce), l'aggiornamento bayesiano fornisce
+Si consideri una scatola contenente due monete: una regolare ($H_1$, con $P(\text{T} \mid H_1) = \tfrac{1}{2}$ e $P(\text{C} \mid H_1) = \tfrac{1}{2}$) e una truccata ($H_2$, con probabilit\`a di croce assegnata $p_{\text{C}} = P(\text{C} \mid H_2)$, ad es.\ $\tfrac{3}{4}$, e quindi $P(\text{T} \mid H_2) = 1 - p_{\text{C}}$), con prior equiprobabili $P(H_1) = P(H_2) = \tfrac{1}{2}$. Indicando con $A \in \{\text{T}, \text{C}\}$ l'esito osservato dopo aver pescato una moneta, l'aggiornamento bayesiano fornisce
 \begin{equation}
   P(H_i \mid A) = \frac{P(A \mid H_i)\,P(H_i)}{P(A \mid H_1)\,P(H_1) + P(A \mid H_2)\,P(H_2)}, \qquad i \in \{1,2\}
 \end{equation}
+dove $P(\text{T} \mid H_2) = 1 - P(\text{C} \mid H_2)$ chiude la specificazione delle verosimiglianze per entrambi gli esiti.
 
 \subsubsection{Test diagnostico}
-Siano $S$ l'evento ``soggetto sano'' e $M$ (o $H$ nella notazione degli appunti) l'evento ``soggetto malato/positivo alla condizione'', con prevalenza $P(M)$ e $P(S) = 1 - P(M)$. Indichiamo con $p_e = P(p \mid S)$ la probabilit\`a di falso positivo e con $p_e^* = P(m \mid M)$ la probabilit\`a di falso negativo. La probabilit\`a marginale di test positivo \`e
+Siano $M$ l'evento ``soggetto malato'' e $S = M^c$ l'evento ``soggetto sano'', con prevalenza $P(M)$ e $P(S) = 1 - P(M)$, e siano $T^+$ e $T^-$ gli eventi ``test positivo'' e ``test negativo''. Indichiamo con $\alpha = P(T^+ \mid S)$ la probabilit\`a di falso positivo (specificit\`a $1 - \alpha$) e con $\beta = P(T^- \mid M)$ la probabilit\`a di falso negativo (sensibilit\`a $1 - \beta$). La probabilit\`a marginale di test positivo \`e
 \begin{align}
-  P(p)
-  &= P(p \mid S)\,P(S) + P(p \mid M)\,P(M) \nonumber\\
-  &= p_e\bigl(1 - P(M)\bigr) + (1 - p_e^*)\,P(M) \nonumber\\
-  &= p_e + P(M)\bigl[1 - (p_e + p_e^*)\bigr]
+  P(T^+)
+  &= P(T^+ \mid S)\,P(S) + P(T^+ \mid M)\,P(M) \nonumber\\
+  &= \alpha\bigl(1 - P(M)\bigr) + (1 - \beta)\,P(M) \nonumber\\
+  &= \alpha + P(M)\bigl[1 - (\alpha + \beta)\bigr]
 \end{align}
-Per Bayes, la probabilit\`a di essere effettivamente malato dato un test positivo \`e
+Per la formula di Bayes, il valore predittivo positivo (probabilit\`a di essere effettivamente malato dato un test positivo) \`e
 \begin{equation}
-  P(M \mid p) = \frac{P(p \mid M)\,P(M)}{P(p)} = \frac{1 - p_e^*}{\dfrac{p_e}{P(M)} + \bigl[1 - (p_e + p_e^*)\bigr]}
+  P(M \mid T^+) = \frac{P(T^+ \mid M)\,P(M)}{P(T^+)} = \frac{1 - \beta}{\dfrac{\alpha}{P(M)} + \bigl[1 - (\alpha + \beta)\bigr]}
 \end{equation}
-Nel regime di malattia rara e tassi d'errore piccoli ($p_e, p_e^* \ll 1$), il termine $\frac{p_e}{P(M)}$ domina al denominatore: se $p_e$ non \`e molto pi\`u piccolo di $P(M)$, $P(M \mid p)$ pu\`o risultare sorprendentemente bassa.
+Nel regime di malattia rara e tassi d'errore piccoli ($\alpha, \beta \ll 1$), il termine $\frac{\alpha}{P(M)}$ domina al denominatore: se $\alpha$ non \`e molto pi\`u piccolo di $P(M)$, $P(M \mid T^+)$ pu\`o risultare sorprendentemente bassa.
 
 % =========================================================================
 \section{Metodo di Laplace e approssimazione di Stirling}
