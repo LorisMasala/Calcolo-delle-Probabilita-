@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\theoremstyle{definition}
+\newtheorem{oss}{Osservazione}[section]
+\newtheorem{defi}{Definizione}[section]
+\newtheorem{lem}{Lemma}[section]
+\newtheorem{teo}{Teorema}[section]
+\newtheorem{prop}{Proposizione}[section]
+\newtheorem{ese}{Esempio}[section]
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\vecq}{\mathbf{q}}
+\newcommand{\vecm}{\mathbf{m}}
+\newcommand{\vecl}{\mathbf{l}}
+\newcommand{\vecx}{\mathbf{x}}
+\newcommand{\vecv}{\mathbf{v}}
+\newcommand{\vecJ}{\mathbf{J}}
+\newcommand{\avg}[1]{\left\langle #1 \right\rangle}
+\newcommand{\prob}[1]{\mathrm{P}\!\left\{ #1 \right\}}
+
+\title{%
+  {\small\textsc{Sapienza Università di Roma} --- \textsc{Facoltà di Scienze Matematiche, Fisiche e Naturali}}\\[0.15em]
+  {\footnotesize\textsc{Dipartimento di Fisica --- Calcolo delle Probabilità}}\\[0.5em]
+  \textbf{Legge dei Grandi Numeri e Teorema del Limite Centrale.}\\
+  \large Appunti delle lezioni revisionati e completati in \LaTeX
+}
+\author{}
+\date{Anno 2026-2027}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Convergenza e Lemma di Čebyšëv}
+% =========================================================================
+
+\subsection{Nozioni di convergenza per successioni di variabili aleatorie}
+Si richiamano le principali nozioni di convergenza\footnote{%
+Per approfondire si veda il capitolo 13 di Matteo Marsili, \emph{Lectures on probability, information, and large scale behaviour}.}
+per una successione di variabili aleatorie $\{X_n\}_{n\ge 1}$ ad una variabile aleatoria (o costante) $X$.
+Per una successione di eventi $\{A_n\}_{n\ge 1}$, la scrittura $\{A_n\ \text{i.o.}\}$ (\emph{infinitely often}, «infinitamente spesso») indica il limite superiore insiemistico
+\begin{equation}
+  \{A_n\ \text{i.o.}\} = \limsup_{n\to\infty} A_n = \bigcap_{n=1}^{\infty} \bigcup_{m=n}^{\infty} A_m,
+\end{equation}
+ossia l'insieme degli esiti $\omega$ che appartengono ad $A_n$ per infiniti indici $n$.
+
+\begin{itemize}
+  \item \textbf{Convergenza quasi certa (A.S. / almost surely)}, indicata con $X_n \xrightarrow{\mathrm{A.S.}} X$: la successione converge puntualmente a $X(\omega)$ per tutti gli $\omega \in \tilde{\Omega}$ tali che $P(\tilde{\Omega}) = 1$. Equivalentemente, per ogni $\varepsilon, \delta > 0$ esiste $N(\varepsilon, \delta)$ tale che
+  \begin{equation}
+    P(|X_n - X| < \varepsilon,\ \forall n > N(\varepsilon, \delta)) \ge 1 - \delta,
+  \end{equation}
+  oppure, chiamando $A_n = \{\omega : |X_n(\omega) - X(\omega)| > \varepsilon\}$ gli eventi di deviazione,
+  \begin{equation}
+    P(A_n\ \text{i.o.}) = 0.
+  \end{equation}
+
+  \item \textbf{Convergenza in probabilità (C.P.)}, indicata con $X_n \xrightarrow{\mathrm{C.P.}} X$:
+  \begin{equation}
+    \forall \varepsilon > 0, \qquad \lim_{n\to\infty} P(|X_n - X| > \varepsilon) = 0.
+  \end{equation}
+
+  \item \textbf{Convergenza in media quadratica (C.M.R.)}, indicata con $X_n \xrightarrow{\mathrm{C.M.R.}} X$:
+  \begin{equation}
+    \lim_{n\to\infty} \avg{(X_n - X)^2} = 0.
+  \end{equation}
+
+  \item \textbf{Convergenza in distribuzione (C.D.)}, indicata con $X_n \xrightarrow{\mathrm{C.D.}} X$: per ogni funzione $f(x)$ continua e limitata,
+  \begin{equation}
+    \lim_{n\to\infty} \avg{f(X_n)} = \avg{f(X)}.
+  \end{equation}
+\end{itemize}
+
+\begin{prop}[A.S. $\implies$ C.P.]
+Se $X_n \xrightarrow{\mathrm{A.S.}} X$, allora $X_n \xrightarrow{\mathrm{C.P.}} X$.
+\end{prop}
+\begin{proof}
+Detto $A_m = \{|X_m - X| > \varepsilon\}$ e $D_n = \bigcup_{m=n}^{\infty} A_m$, la successione $\{D_n\}$ è decrescente ($D_n \supseteq D_{n+1}$) con intersezione $\bigcap_{n=1}^{\infty} D_n = \{A_n\ \text{i.o.}\}$. Se $X_n \xrightarrow{\mathrm{A.S.}} X$, allora $\lim_{n\to\infty} P(D_n) = 0$; poiché $A_n \subseteq D_n$, segue $\lim_{n\to\infty} P(A_n) = 0$.
+\end{proof}
+
+\begin{prop}[C.M.R. $\implies$ C.P.]
+Se $X_n \xrightarrow{\mathrm{C.M.R.}} X$, allora $X_n \xrightarrow{\mathrm{C.P.}} X$.
+\end{prop}
+\begin{proof}
+Applicando il Lemma di Čebyšëv (Sezione~\ref{sec:cebysev}) alla variabile $Z_n = X_n - X$ con soglia $a = \varepsilon > 0$, si ottiene
+\begin{equation}
+  P(|X_n - X| > \varepsilon) \le \frac{\avg{(X_n - X)^2}}{\varepsilon^2}.
+\end{equation}
+Passando al limite per $n\to\infty$, l'ipotesi $\lim_{n\to\infty}\avg{(X_n-X)^2}=0$ implica $\lim_{n\to\infty} P(|X_n-X|>\varepsilon)=0$.
+\end{proof}
+
+\begin{prop}[C.P. / C.M.R. $\implies$ C.D.]
+Sia $X_n \xrightarrow{\mathrm{C.P.}} X$ (oppure $X_n \xrightarrow{\mathrm{C.M.R.}} X$); allora $X_n \xrightarrow{\mathrm{C.D.}} X$. Inoltre, se $X_n \xrightarrow{\mathrm{C.D.}} c$ per una costante $c$, allora $X_n \xrightarrow{\mathrm{C.P.}} c$.
+\end{prop}
+
+\begin{oss}[Irreversibilità delle implicazioni]
+In generale \textbf{non} valgono i reciproci:
+\begin{itemize}
+  \item La convergenza C.P. non implica né la convergenza C.M.R. (eventi rari con probabilità piccola ma ampiezza grande possono mantenere $\avg{(X_n-X)^2} \not\to 0$) né, in generale, la convergenza A.S.
+  \item La convergenza C.D. non implica la convergenza C.P., salvo il caso limite in cui la distribuzione limite sia degenere su una costante $c$.
+\end{itemize}
+\end{oss}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={
+    rectangle, rounded corners=3pt, draw,
+    minimum width=3.4cm, minimum height=1.15cm,
+    align=center, fill=gray!6, font=\small
+  },
+  note/.style={
+    font=\scriptsize, align=center,
+    fill=white, inner sep=1.8pt, rounded corners=1pt
+  }
+]
+  \node[box] (as) at (0, 1.45) {Convergenza quasi certa (A.S.)\\$X_n \xrightarrow{\mathrm{A.S.}} X$};
+  \node[box] (ms) at (0, -1.45) {Media quadratica (C.M.R.)\\$X_n \xrightarrow{\mathrm{C.M.R.}} X$};
+  \node[box] (cp) at (6.6, 0) {In probabilità (C.P.)\\$X_n \xrightarrow{\mathrm{C.P.}} X$};
+  \node[box] (cd) at (12.2, 0) {In distribuzione (C.D.)\\$X_n \xrightarrow{\mathrm{C.D.}} X$};
+
+  \draw[->, thick] (as.east) -- node[note, above=2pt, sloped] {sempre} (cp.165);
+  \draw[->, thick] (ms.east) -- node[note, below=2pt, sloped] {Čebyšëv} (cp.195);
+  \draw[->, thick] (cp.east) -- node[note, above=3pt] {sempre} (cd.west);
+
+  \draw[->, dashed, bend left=24] (cd.south) to
+    node[note, below=3pt] {solo se $X = c$ cost.} (cp.south);
+
+  \draw[<->, dotted, thick] (as.south) --
+    node[note, left=4pt] {no implicazione\\generale} (ms.north);
+\end{tikzpicture}%
+}
+\caption{Gerarchia delle nozioni di convergenza per successioni di variabili aleatorie (Capitolo~13).}
+\label{fig:conv-hierarchy}
+\end{figure}
+
+\subsection{Lemma di Čebyšëv}\label{sec:cebysev}
+\begin{lem}[Lemma di Čebyšëv]
+Sia $Z$ una variabile aleatoria con momento secondo finito, $\avg{Z^2} < \infty$, e sia $a > 0$. Allora:
+\begin{equation}
+  P(|Z| > a) \le \frac{\avg{Z^2}}{a^2}
+\end{equation}
+\end{lem}
+
+\begin{proof}[Dimostrazione (caso continuo con densità $p(z) \ge 0$)]
+Sfruttando la non negatività dell'integrando e restringendo il dominio di integrazione a $\{|z| > a\}$:
+\begin{equation}
+  \avg{Z^2} = \int_{-\infty}^{+\infty} \dd z\, p(z)\, z^2
+  \ge \int_{|z| > a} \dd z\, p(z)\, z^2
+  \ge a^2 \int_{|z| > a} \dd z\, p(z)
+  = a^2 P(|Z| > a)
+\end{equation}
+Dividendo per $a^2 > 0$ si ottiene la tesi.\footnote{%
+Nel caso discreto l'integrale si sostituisce con la somma su $z$.}
+\end{proof}
+
+\paragraph{Forma centrata.}
+Sia $X$ una variabile aleatoria con media $\mu = \avg{X}$ e varianza $\sigma^2 = \avg{(X-\mu)^2} < \infty$. Ponendo $Z = X - \mu$ e $a = \varepsilon > 0$:
+\begin{equation}
+  P(|X - \mu| > \varepsilon) \le \frac{\avg{(X-\mu)^2}}{\varepsilon^2} = \frac{\sigma^2}{\varepsilon^2}
+\end{equation}
+
+\paragraph{Forma in unità di deviazione standard.}
+Ponendo $\varepsilon = k\sigma$, si ricava che per $k > 0$ e $\sigma > 0$ la disuguaglianza centrata si riscrive come
+\begin{equation}
+  P(|X - \mu| > k\sigma) \le \frac{1}{k^2},
+  \qquad\text{ossia}\qquad
+  P(|X - \mu| \le k\sigma) \ge 1 - \frac{1}{k^2}.
+\end{equation}
+\begin{oss}[Validità e conservatività della soglia $k\sigma$]
+La forma con $k\sigma$ è adimensionale e rende esplicito che la garanzia non dipende né da $\mu$ né dalla scala $\sigma$, ma è spesso \emph{molto conservativa}: per $k \le 1$ il limite superiore $1/k^2 \ge 1$ è banale (non dà informazione), mentre per $k = 2$ o $k = 3$ garantisce solo $P(|X-\mu| \le 2\sigma) \ge 0.75$ e $P(|X-\mu| \le 3\sigma) \ge 0.889$, ben più deboli delle soglie gaussiane ($\approx 0.954$ e $\approx 0.997$). Inoltre, la forma centrata con $\sigma$ richiede esplicitamente che la varianza sia finita ($\sigma^2 < \infty$).
+\end{oss}
+
+\subsection{Esercizio: cifre casuali e convergenza alla distribuzione uniforme}
+Sia $(x_1, \dots, x_n)$ una sequenza di variabili aleatorie indipendenti con $x_i \in \{0,1\}$ e $p_i = 1/2$. Si vuole mostrare che $z_n = \sum_{i=1}^{n} a_i x_i$, con $a_i = 2^{-i}$, converge in distribuzione verso una variabile uniforme su $[0,1]$ per $n \to \infty$, e discutere il caso generale $x_i \in \{0,1,\dots,M-1\}$ (equiprobabili, $p = 1/M$) con $a_i = M^{-i}$.
+
+\paragraph{Funzione caratteristica della distribuzione uniforme.}
+Per una variabile uniforme su $[0,1]$, la funzione caratteristica è
+\begin{equation}
+  \tilde{P}_u(q) = \int_{0}^{1} \dd x\, e^{iqx}
+  = \left[\frac{e^{iqx}}{iq}\right]_{0}^{1}
+  = \frac{e^{iq} - 1}{iq}, \qquad q \neq 0,
+\end{equation}
+e per continuità $\tilde{P}_u(0) = 1$. Più in generale, su $[x_m, x_M]$ con densità $h = (x_M - x_m)^{-1}$, si ha $\tilde{P}_u(q) = \frac{1}{iq}\frac{e^{iqx_M} - e^{iqx_m}}{x_M - x_m}$.
+
+\paragraph{Fattorizzazione della funzione caratteristica di $z_n$.}
+Indicando l'indice delle cifre con $l$ per non confonderlo con l'unità immaginaria $i$, la densità di $z_n = \sum_{l=1}^{n} a_l x_l$ si scrive come
+\begin{equation}
+  P_{z_n}(z) = \int \left(\prod_{l=1}^{n} \dd x_l\, p(x_l)\right) \delta\!\left(z - \sum_{l=1}^{n} a_l x_l\right).
+\end{equation}
+Trasformando in spazio di Fourier (con convenzione $\tilde{P}_{z_n}(q) = \avg{e^{iq z_n}}$):
+\begin{align}
+  \tilde{P}_{z_n}(q)
+  &= \int \dd z\, e^{iqz} P_{z_n}(z) \nonumber \\
+  &= \int \left(\prod_{l=1}^{n} \dd x_l\, p(x_l)\right) \int \dd z\, e^{iqz}\, \delta\!\left(z - \sum_{l=1}^{n} a_l x_l\right) \nonumber \\
+  &= \int \left(\prod_{l=1}^{n} \dd x_l\, p(x_l)\right) e^{iq\sum_{l=1}^{n} a_l x_l}
+   = \prod_{l=1}^{n} \int \dd x_l\, p(x_l)\, e^{i(q a_l)x_l}
+   = \prod_{l=1}^{n} \tilde{P}(q a_l),
+\end{align}
+dove $\tilde{P}(q) = \avg{e^{iqx}}$ è la funzione caratteristica della singola cifra.
+
+\paragraph{Caso binario ($M = 2$, $a_l = 2^{-l}$).}
+Qui $z_n = (0.x_1 x_2 \dots x_n)_2$ e $p(x) = \frac{1}{2}\delta(x) + \frac{1}{2}\delta(x-1)$, quindi
+\begin{equation}
+  \tilde{P}(q) = \frac{1}{2}\left(1 + e^{iq}\right), \qquad
+  \tilde{P}_{z_n}(q) = \frac{1}{2^n}\prod_{l=1}^{n}\left(1 + e^{iq/2^l}\right).
+\end{equation}
+Usando l'identità $1 + w = \frac{1 - w^2}{1 - w}$ con $w = e^{iq/2^l}$ e $w^2 = e^{iq/2^{l-1}}$, il prodotto è telescopico:
+\begin{equation}
+  \prod_{l=1}^{n}\left(1 + e^{iq/2^l}\right)
+  = \frac{1-e^{iq}}{1-e^{iq/2}} \cdot \frac{1-e^{iq/2}}{1-e^{iq/4}} \cdots \frac{1-e^{iq/2^{n-1}}}{1-e^{iq/2^n}}
+  = \frac{1 - e^{iq}}{1 - e^{iq/2^n}},
+\end{equation}
+da cui
+\begin{equation}
+  \tilde{P}_{z_n}(q) = \frac{1 - e^{iq}}{2^n\left(1 - e^{iq/2^n}\right)}.
+\end{equation}
+
+\paragraph{Caso generale in base $M$ ($a_l = M^{-l}$).}
+Con $p(x) = \frac{1}{M}\sum_{k=0}^{M-1}\delta(x-k)$, la funzione caratteristica della singola cifra è
+\begin{equation}
+  \tilde{P}(q) = \frac{1}{M}\sum_{k=0}^{M-1} e^{iqk}.
+\end{equation}
+Ponendo $w_l \equiv e^{iq/M^l}$ (con la convenzione $w_0 = e^{iq}$, così che $w_l^M = e^{iq/M^{l-1}} = w_{l-1}$), ciascun fattore è una somma geometrica:
+\begin{equation}
+  \tilde{P}(q/M^l) = \frac{1}{M}\sum_{k=0}^{M-1} w_l^k = \frac{1}{M}\frac{1 - w_l^M}{1 - w_l} = \frac{1}{M}\frac{1 - w_{l-1}}{1 - w_l}.
+\end{equation}
+Moltiplicando per $l = 1,\dots,n$, il prodotto telescopico restituisce
+\begin{equation}
+  \tilde{P}_{z_n}(q)
+  = \frac{1}{M^n}\prod_{l=1}^{n}\frac{1 - w_{l-1}}{1 - w_l}
+  = \frac{1}{M^n}\frac{1 - w_0}{1 - w_n}
+  = \frac{1 - e^{iq}}{M^n\left(1 - e^{iq/M^n}\right)},
+\end{equation}
+che per $M=2$ riduce al caso precedente.
+
+\paragraph{Limite per $n\to\infty$.}
+A $q$ fissato, $\epsilon_n = iq/M^n \to 0$, quindi $e^{iq/M^n} = 1 + \frac{iq}{M^n} + O\!\left(\frac{q^2}{M^{2n}}\right)$ e
+\begin{equation}
+  M^n\left(1 - e^{iq/M^n}\right) = -iq + O\!\left(\frac{q^2}{M^n}\right) \xrightarrow{n\to\infty} -iq.
+\end{equation}
+Pertanto
+\begin{equation}
+  \lim_{n\to\infty} \tilde{P}_{z_n}(q) = \frac{1 - e^{iq}}{-iq} = \frac{e^{iq} - 1}{iq} = \tilde{P}_u(q),
+\end{equation}
+indipendentemente da $M$. Per il teorema di continuità di Lévy, $z_n \xrightarrow{\mathrm{C.D.}} U([0,1])$.
+
+\begin{oss}[Ipotesi del teorema di continuità di Lévy]
+Nell'applicazione precedente si usa il verso inverso del \textbf{teorema di continuità di Lévy} (convergenza puntuale delle funzioni caratteristiche $\implies$ convergenza in distribuzione), le cui ipotesi formali sono:
+\begin{itemize}
+  \item \textbf{Convergenza puntuale:} $\phi_n(q) \to \phi(q)$ per ogni $q \in \mathbb{R}$, dove $\phi_n(q) = \avg{e^{iq z_n}}$ sono le funzioni caratteristiche della successione;
+  \item \textbf{Continuità della funzione limite in $q=0$:} $\phi$ deve essere continua in $q = 0$ (condizione necessaria per escludere «fuga di massa» all'infinito, cioè la non-tightness della successione; nell'esercizio $\phi(q) = \tilde{P}_u(q)$ è continua ovunque e $\phi(0) = 1$).
+\end{itemize}
+Sotto queste ipotesi, $\phi$ è la funzione caratteristica di una variabile aleatoria $Z$ e vale $z_n \xrightarrow{\mathrm{C.D.}} Z$.
+\end{oss}
+
+% =========================================================================
+\section{Legge dei Grandi Numeri (LGN)}
+% =========================================================================
+
+\subsection{Impostazione ed enunciati}
+Sia $\vecx = (X_1,\dots,X_n)$ un campione i.i.d.\ (indipendenti e identicamente distribuiti) estratto da una distribuzione con media $\mu$ e varianza $\sigma^2 < \infty$. Definiamo:
+\begin{equation}
+  Z_n = \sum_{i=1}^n X_i \quad (\text{somma campionaria}), \qquad
+  Y_n = \frac{1}{n} Z_n = \frac{1}{n}\sum_{i=1}^n X_i \quad (\text{media empirica}).
+\end{equation}
+Sia $Z_n$ sia $Y_n$ sono variabili aleatorie. Si distinguono due enunciati:
+\begin{itemize}
+  \item \textbf{Enunciato forte (A.S. / quasi certamente):} $Y_n \xrightarrow{\mathrm{A.S.}} \mu$, ossia:
+  \begin{equation}
+    \forall \varepsilon,\delta > 0,\ \exists N(\varepsilon,\delta) : \qquad
+    P(|Y_n - \mu| < \varepsilon,\ \forall n > N(\varepsilon,\delta)) \ge 1 - \delta.
+  \end{equation}
+  Equivalentemente, detto $A_n = \{|Y_n - \mu| > \varepsilon\}$ l'evento di deviazione, si ha $P(A_n\ \text{i.o.}) = 0$ (\emph{infinitely often}, «infinitamente spesso»).
+  \item \textbf{Enunciato debole (in probabilità / C.P.):} $Y_n \xrightarrow{\mathrm{C.P.}} \mu$, ossia:
+  \begin{equation}
+    \forall \varepsilon > 0, \qquad \lim_{n\to\infty} P(|Y_n - \mu| > \varepsilon) = 0.
+  \end{equation}
+\end{itemize}
+
+\begin{oss}[Modello deterministico vs.\ modello probabilistico]
+La scrittura sintetica $Y_n \to \mu$ richiama un limite deterministico, ma in ambito probabilistico occorre distinguere la convergenza della media empirica in probabilità (controllo per ciascun $n$ grande) dalla convergenza quasi certa (controllo sull'intera coda delle traiettorie).
+\end{oss}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  panel/.style={font=\small\bfseries},
+  lbl/.style={font=\scriptsize},
+  band/.style={fill=blue!8, draw=none}
+]
+  % --- Pannello sinistro: Enunciato debole (sezioni verticali / tante frequenze) ---
+  \begin{scope}[shift={(0,0)}]
+    \node[panel] at (3.2, 3.65) {Debole (C.P.): «tante frequenze» a $n$ fissato};
+    \draw[->] (0,0) -- (6.4,0) node[right, lbl] {$n$};
+    \draw[->] (0,-1.8) -- (0,3.1) node[above, lbl] {$Y_n$};
+
+    % Fascia [mu - eps, mu + eps]
+    \fill[band] (0, 0.55) rectangle (6.2, 1.85);
+    \draw[dashed, thick, blue!70!black] (0, 1.2) -- (6.2, 1.2) node[right, lbl] {$\mu$};
+    \draw[dotted, blue!60!black] (0, 1.85) -- (6.2, 1.85);
+    \draw[dotted, blue!60!black] (0, 0.55) -- (6.2, 0.55);
+
+    % Più traiettorie
+    \draw[gray!65, thin] plot coordinates {(0.2,2.4)(0.8,0.1)(1.4,2.1)(2.2,0.8)(3.0,1.5)(4.0,0.9)(5.0,1.35)(6.0,1.15)};
+    \draw[gray!65, thin] plot coordinates {(0.2,-0.8)(0.8,1.9)(1.4,0.3)(2.2,1.7)(3.0,0.65)(4.0,1.55)(5.0,1.05)(6.0,1.25)};
+    \draw[red!75!black, thick] plot coordinates {(0.2,2.7)(0.8,-1.3)(1.4,2.3)(2.2,-0.4)(3.0,1.95)(4.0,0.2)(5.0,1.75)(6.0,1.22)};
+
+    % Taglio verticale a n_1 e n_2 con densità/istogrammi
+    \draw[thick, black!80] (2.2, -1.7) -- (2.2, 2.9);
+    \node[lbl, below] at (2.2, -1.7) {$n_1$};
+    \draw[domain=-1.3:2.5, smooth, samples=40, fill=orange!35, draw=orange!80!black]
+      plot ({2.2 + 1.1*exp(-((\x-1.2)/0.85)^2)}, {\x});
+
+    \draw[thick, black!80] (4.8, -1.7) -- (4.8, 2.9);
+    \node[lbl, below] at (4.8, -1.7) {$n_2$};
+    \draw[domain=0.1:2.3, smooth, samples=40, fill=orange!35, draw=orange!80!black]
+      plot ({4.8 + 1.2*exp(-((\x-1.2)/0.38)^2)}, {\x});
+
+    \node[lbl, align=center, fill=white, draw=black!25, rounded corners=2pt, inner sep=2.5pt]
+      at (3.2, -2.35) {Per ogni $n$ fissato, la massa fuori da $[\mu-\varepsilon,\mu+\varepsilon]$\\tende a $0$; restano possibili escursioni isolate.};
+  \end{scope}
+
+  % --- Pannello destro: Enunciato forte (singola sequenza / coda) ---
+  \begin{scope}[shift={(7.8,0)}]
+    \node[panel] at (3.2, 3.65) {Forte (A.S.): «singola sequenza» nella coda};
+    \draw[->] (0,0) -- (6.4,0) node[right, lbl] {$n$};
+    \draw[->] (0,-1.8) -- (0,3.1) node[above, lbl] {$Y_n(\omega)$};
+
+    % Fascia [mu - eps, mu + eps]
+    \fill[band] (0, 0.55) rectangle (6.2, 1.85);
+    \draw[dashed, thick, blue!70!black] (0, 1.2) -- (6.2, 1.2) node[right, lbl] {$\mu$};
+    \draw[dotted, blue!60!black] (0, 1.85) -- (6.2, 1.85);
+    \draw[dotted, blue!60!black] (0, 0.55) -- (6.2, 0.55);
+
+    % Soglia N(eps, delta)
+    \draw[thick, teal!70!black, dashed] (3.4, -1.7) -- (3.4, 2.9);
+    \node[lbl, teal!70!black, above] at (3.4, 2.85) {$N(\varepsilon,\delta)$};
+
+    % Traiettoria singola che esce prima di N e resta dentro dopo N
+    \draw[teal!80!black, very thick]
+      plot coordinates {(0.2,2.6)(0.8,-1.1)(1.5,2.2)(2.3,-0.6)(3.1,2.05)(3.4,1.62)(4.0,1.45)(4.7,1.02)(5.4,1.31)(6.1,1.21)};
+    \fill[red!80!black] (1.5,2.2) circle (2pt);
+    \fill[red!80!black] (3.1,2.05) circle (2pt);
+
+    % Parentesi graffa per coda confinata
+    \draw[decorate, decoration={brace, amplitude=5pt}, teal!70!black, thick]
+      (3.45, 2.02) -- (6.15, 2.02) node[midway, above=5pt, lbl] {$\forall n > N$};
+
+    \node[lbl, align=center, fill=white, draw=black!25, rounded corners=2pt, inner sep=2.5pt]
+      at (3.2, -2.35) {Con prob.\ $\ge 1-\delta$, una \emph{singola} traiettoria\\entra nella fascia e non esce più per $n>N$.};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Differenza qualitativa tra Legge Debole (controllo trasversale sulle distribuzioni a $n$ fissato) e Legge Forte (confinamento simultaneo dell'intera coda di una traiettoria).}
+\label{fig:lgn-weak-strong}
+\end{figure}
+
+\subsection{Dimostrazione della Legge Debole (caso i.i.d.)}
+Calcoliamo media e varianza di $Z_n$:
+\begin{align}
+  \avg{Z_n} &= \int \dd x_1\cdots\dd x_n\, p(x_1,\dots,x_n)\sum_{i=1}^n x_i
+  = \sum_{i=1}^n \int \dd x_i\, x_i\, p(x_i) = n\mu, \\
+  \avg{Z_n^2} &= \avg{\left(\sum_{i=1}^n X_i\right)^2}
+  = \sum_{i=1}^n \avg{X_i^2} + \sum_{i\ne j} \avg{X_i X_j}
+  = \sum_{i=1}^n \avg{X_i^2} + \sum_{i\ne j} \avg{X_i}\avg{X_j},
+\end{align}
+dove nell'ultimo passaggio si è usata l'indipendenza ($\avg{X_i X_j} = \avg{X_i}\avg{X_j}$ per $i\ne j$). Quindi:
+\begin{equation}
+  \sigma_{Z_n}^2 = \avg{Z_n^2} - \avg{Z_n}^2
+  = \sum_{i=1}^n \left[\avg{X_i^2} - \avg{X_i}^2\right]
+  = \sum_{i=1}^n \sigma_i^2 = n\sigma^2.
+\end{equation}
+Applicando il Lemma di Čebyšëv (Sezione~\ref{sec:cebysev}) a $Z = Z_n - \avg{Z_n} = n(Y_n - \mu)$ con soglia $a = n\varepsilon$:
+\begin{equation}
+  P(|Y_n - \mu| > \varepsilon)
+  = P(|Z_n - \avg{Z_n}| > n\varepsilon)
+  \le \frac{n\sigma^2}{n^2\varepsilon^2}
+  = \frac{\sigma^2}{n\varepsilon^2} \xrightarrow{n\to\infty} 0.
+\end{equation}
+
+\subsection{Interpretazione fisica: densità di un gas perfetto}
+In un volume totale $V$ si considera un sottovolume $v \ll V$ e si conta il numero di molecole $n(t_i) = n_i$ agli istanti $t_0,t_1,t_2,\dots$. La densità locale $\rho_i = n_i/v$ è una variabile aleatoria, e la sua media temporale su $N_t$ campionamenti è
+\begin{equation}
+  \bar{\rho} = \frac{1}{N_t}\sum_{i=1}^{N_t} \rho_i \xrightarrow{N_t\to\infty} \rho \qquad (\text{densità media}).
+\end{equation}
+Nel modello deterministico (macroscopico) vale la legge dei gas perfetti: $P = \rho\, k_B T$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  lbl/.style={font=\scriptsize},
+  mol/.style={circle, fill=blue!75!black, inner sep=1.2pt}
+]
+  % --- Volume totale V ---
+  \draw[thick, rounded corners=2pt, fill=gray!5] (0,0) rectangle (4.2,3.4);
+  \node[lbl, above left] at (4.2,3.4) {$V,\ T$};
+
+  % Sottovolume v << V
+  \draw[thick, dashed, red!75!black, fill=red!7] (1.35,0.95) rectangle (2.85,2.45);
+  \node[lbl, red!75!black, above] at (2.1,2.45) {$v \ll V$};
+
+  % Molecole (esempio di configurazione)
+  \foreach \x/\y in {
+    0.5/0.6, 0.9/1.4, 0.7/2.8, 1.1/2.2, 3.2/0.7, 3.6/1.6, 3.4/2.9, 3.8/2.3, 0.4/1.9, 2.5/0.4
+  } \node[mol] at (\x,\y) {};
+  \foreach \x/\y in {1.65/1.3, 2.15/1.85, 2.45/1.25, 1.9/2.15, 2.55/2.05}
+    \node[mol, fill=red!80!black] at (\x,\y) {};
+
+  % Freccia verso campionamento temporale
+  \draw[->, thick] (4.55,1.7) -- (5.35,1.7);
+
+  % --- Serie temporale di rho_i = n_i / v ---
+  \begin{scope}[shift={(5.6,0.25)}]
+    \draw[->] (0,0) -- (5.6,0) node[right, lbl] {$t$};
+    \draw[->] (0,-0.2) -- (0,2.9) node[above, lbl] {$\rho_i = n_i/v$};
+    \draw[dashed, blue!70!black, thick] (0,1.45) -- (5.4,1.45) node[right, lbl] {$\rho$};
+
+    \draw[thick, teal!80!black]
+      plot coordinates {(0.4,2.2)(1.1,0.75)(1.8,1.95)(2.5,1.1)(3.2,1.75)(3.9,1.3)(4.6,1.55)(5.2,1.48)};
+    \foreach \x/\y/\t in {0.4/2.2/t_0, 1.1/0.75/t_1, 1.8/1.95/t_2, 2.5/1.1/t_3, 3.2/1.75/t_4} {
+      \fill[teal!80!black] (\x,\y) circle (2pt);
+      \draw[dotted] (\x,0) -- (\x,\y);
+      \node[lbl, below] at (\x,0) {$\t$};
+    }
+    \node[lbl, align=left] at (2.8,2.65)
+      {$\bar{\rho} = \dfrac{1}{N_t}\sum_{i=1}^{N_t}\rho_i \xrightarrow{N_t\to\infty} \rho$};
+  \end{scope}
+
+  % --- Collegamento macroscopico ---
+  \draw[->, thick] (11.6,1.7) -- (12.3,1.7);
+  \node[draw, rounded corners=3pt, fill=blue!6, align=center, font=\small, inner sep=6pt]
+    at (13.85,1.7) {Limite\\macroscopico\\[2pt]$P = \rho\, k_B T$};
+\end{tikzpicture}%
+}
+\caption{Interpretazione fisica della LGN per un gas perfetto: le fluttuazioni del numero di molecole $n(t_i)$ nel sottovolume $v \ll V$ si mediano nel tempo verso $\rho$, recuperando la legge di stato macroscopica.}
+\label{fig:ideal-gas-lgn}
+\end{figure}
+
+\subsection{Primo Lemma di Borel--Cantelli (richiamo)}
+Sia $\{A_n\}_{n\ge 1}$ una successione di eventi. Se $\sum_{n=1}^\infty P(A_n) < \infty$, allora $P(A_n\ \text{i.o.}) = 0$.
+
+% =========================================================================
+\section{Variabili aleatorie correlate}
+% =========================================================================
+
+\subsection{Marginali, varianza della somma e covarianza}
+Per una distribuzione congiunta $p(x_1,\dots,x_n)$, la media della componente $X_i$ si ottiene per marginalizzazione (la linearità dell'integrale non richiede indipendenza):
+\begin{equation}
+  p_{X_i}(x_i) = \int \left(\prod_{j\ne i} \dd x_j\right) p(x_1,\dots,x_n), \qquad
+  \avg{X_i} = \int \dd x_1\cdots\dd x_n\, p(x_1,\dots,x_n)\, x_i
+  = \int \dd x_i\, x_i\, p_{X_i}(x_i) = \mu_i
+\end{equation}
+e quindi $\avg{Z_n} = \sum_{i=1}^n \mu_i$, dove $Z_n = \sum_{i=1}^n X_i$. Se $\mu_i = \mu$ per ogni $i$, allora $\bar{\mu}_n = \mu$.
+
+Definendo la covarianza simmetrica $C_{ij} = C_{ji} \equiv \avg{X_i X_j} - \avg{X_i}\avg{X_j} = \avg{(X_i-\mu_i)(X_j-\mu_j)}$ (con diagonale $C_{ii} = \sigma_i^2$), lo scarto dalla media si scrive $Z_n - \avg{Z_n} = \sum_{i=1}^n (X_i - \mu_i)$. Sviluppando il quadrato e separando i termini diagonali ($i=j$) da quelli fuori diagonale ($i\ne j$):
+\begin{equation}
+  \sigma_{Z_n}^2 = \avg{Z_n^2} - \avg{Z_n}^2 = \sum_{i,j=1}^n C_{ij}
+  = \sum_{i=1}^n \sigma_i^2 + C_n, \qquad
+  C_n \equiv \sum_{i\ne j} C_{ij} = 2\sum_{i<j} C_{ij}
+\end{equation}
+dove $C_n$ somma le covarianze delle $n(n-1)$ coppie ordinate di indici distinti. Per variabili scorrelate (e in particolare indipendenti), $C_{ij}=0$ per $i\ne j$, quindi $C_n=0$.
+
+Con varianze uguali $\sigma_i^2 = \sigma^2$, la varianza della media empirica $Y_n = Z_n/n$ è
+\begin{equation}
+  \sigma_{Y_n}^2 = \frac{\sigma^2}{n} + \frac{C_n}{n^2}, \qquad
+  \prob{|Y_n - \bar{\mu}_n| > \varepsilon} \le \frac{\sigma_{Y_n}^2}{\varepsilon^2}
+  = \frac{1}{\varepsilon^2}\left[\frac{\sigma^2}{n} + \frac{C_n}{n^2}\right]
+\end{equation}
+Affinché valga la LGN debole (tramite disuguaglianza di Chebyshev) è sufficiente che $C_n/n^2 \to 0$, cioè $C_n = o(n^2)$: la covarianza media per coppia, $C_n/[n(n-1)]$, deve tendere a zero, ossia la maggior parte delle coppie deve essere (quasi) scorrelata.
+
+\subsection{Limitazione uniforme della covarianza}
+Posto $U = X_i - \mu$ e $V = X_j - \mu$ (con $\avg{U^2}=\avg{V^2}=\sigma^2$ e $C_{ij}=\avg{UV}$), dalla non negatività della media di un quadrato:
+\begin{equation}
+  0 \le \avg{(U \pm V)^2} = \avg{U^2} + \avg{V^2} \pm 2\avg{UV} = 2\sigma^2 \pm 2 C_{ij}
+\end{equation}
+segue $-\sigma^2 \le C_{ij} \le \sigma^2$, cioè $|C_{ij}| \le \sigma^2$ (forma di Cauchy--Schwarz), e dunque $|C_n| \le \sum_{i\ne j} |C_{ij}| \le n(n-1)\sigma^2$. L'uguaglianza vale solo se $U = \pm V$ quasi certamente (variabili perfettamente concordi o opposte rispetto alla media).
+
+\subsection{Esempio: correlazione a decadimento esponenziale}
+Consideriamo misure successive con correlazione a decadimento esponenziale (includendo anche il caso scorrelato $\rho=0$):
+\begin{equation}
+  C_{ij} = \sigma^2 \rho^{|i-j|} = \sigma^2 \ee^{-|i-j|/\xi}, \qquad
+  0 \le \rho < 1,\quad \xi = \frac{1}{|\ln\rho|}
+\end{equation}
+Raggruppando le coppie a distanza $k = |i-j| \in \{1,\dots,n-1\}$ (ciascuna presente $2(n-k)$ volte):
+\begin{equation}
+  C_n = \sum_{k=1}^{n-1} 2(n-k)\sigma^2 \rho^k
+  = 2\sigma^2\left[n\sum_{k=1}^{n-1} \rho^k - \sum_{k=1}^{n-1} k\rho^k\right]
+\end{equation}
+Per $0 \le \rho < 1$ la somma geometrica troncata vale
+\begin{equation}
+  \sum_{k=1}^{n-1} \rho^k = \rho\frac{1-\rho^{n-1}}{1-\rho} \xrightarrow{n\to\infty} \frac{\rho}{1-\rho} = O(1)
+\end{equation}
+mentre il secondo termine è dominato dalla serie derivata (indipendente da $n$):
+\begin{equation}
+  \sum_{k=1}^{n-1} k\rho^k \le \sum_{k=1}^{\infty} k\rho^k
+  = \rho\frac{\dd}{\dd\rho}\!\left(\frac{1}{1-\rho}\right) = \frac{\rho}{(1-\rho)^2} = O(1)
+\end{equation}
+Pertanto $C_n = 2n\sigma^2\frac{\rho}{1-\rho} + O(1) = O(n) \ll n^2$ per $n\gg 1$, e
+\begin{equation}
+  \sigma_{Y_n}^2 = \frac{\sigma^2}{n} + \frac{C_n}{n^2}
+  = \frac{\sigma^2}{n}\left(1 + \frac{2\rho}{1-\rho}\right) + O\!\left(\frac{1}{n^2}\right)
+  \simeq \frac{\sigma^2}{n}\,\frac{1+\rho}{1-\rho}
+\end{equation}
+Si definiscono così la \emph{varianza efficace} e il \emph{numero efficace di campioni indipendenti}:
+\begin{equation}
+  \sigma_{\mathrm{eff}}^2 = \sigma^2\frac{1+\rho}{1-\rho}, \qquad
+  n_{\mathrm{eff}} = n\,\frac{1-\rho}{1+\rho}
+\end{equation}
+Per variabili scorrelate ($\rho=0$) si ritrova $n_{\mathrm{eff}} = n$ e $\sigma_{\mathrm{eff}}^2 = \sigma^2$.
+
+% =========================================================================
+\section{Teorema di De Moivre--Laplace e stima delle code}
+% =========================================================================
+
+\subsection{Distribuzione binomiale, moda e limite di Poisson}
+Per $n$ prove di Bernoulli indipendenti con probabilità di successo $p$ e insuccesso $q = 1-p$, il numero di successi $Z_n = \sum_{i=1}^n X_i$ ha distribuzione binomiale:
+\begin{equation}
+  \prob{Z_n = k} = \binom{n}{k} p^k q^{n-k}, \qquad Y_n = \frac{Z_n}{n}
+\end{equation}
+Studiando il rapporto tra termini successivi,
+\begin{equation}
+  \frac{\prob{Z_n = k-1}}{\prob{Z_n = k}} = \frac{k q}{(n-k+1) p}
+\end{equation}
+si vede che la distribuzione cresce per $k < (n+1)p$ (il picco cade in $(n+1)p$, con due massimi uguali se $(n+1)p$ è intero). Nel limite $n\to\infty$, $p\to 0$ a $\lambda = np$ costante, la binomiale tende alla distribuzione di Poisson:
+\begin{equation}
+  \lim_{n\to\infty} \binom{n}{k}\left(\frac{\lambda}{n}\right)^k \left(1-\frac{\lambda}{n}\right)^{n-k}
+  = \frac{\lambda^k}{k!}\,\ee^{-\lambda}
+\end{equation}
+
+\subsection{Caso simmetrico e dimostrazione generale di De Moivre--Laplace}
+Nel caso simmetrico ($p = q = 1/2$) con $2n$ prove, posto $A_k = \prob{Z_{2n} = n+k}$ per $k \in [-n,n]$ e $A_0 = \prob{Z_{2n} = n}$:
+\begin{equation}
+  \frac{A_k}{A_0} = \frac{\binom{2n}{n+k}}{\binom{2n}{n}}
+  = \frac{n(n-1)\cdots(n-k+1)}{(n+k)(n+k-1)\cdots(n+1)}
+  \simeq \ee^{-k^2/n} \qquad (k \ll n)
+\end{equation}
+Con la formula di Stirling $m! \simeq \sqrt{2\pi m}\, m^m \ee^{-m}$, la normalizzazione dà
+\begin{equation}
+  A_0 = \binom{2n}{n} 2^{-2n} \simeq \frac{1}{\sqrt{\pi n}} = \frac{1}{\sqrt{2\pi\sigma^2}}, \qquad \sigma^2 = \frac{n}{2}
+\end{equation}
+In generale, per $p \in (0,1)$, posto $s = k - np$ e applicando Stirling a $\binom{n}{k}$:
+\begin{equation}
+  \prob{Z_n = k} \simeq \sqrt{\frac{n}{2\pi k(n-k)}}\left(\frac{np}{k}\right)^k \left(\frac{nq}{n-k}\right)^{n-k}\left[1 + o\!\left(\frac{1}{n}\right)\right]
+\end{equation}
+Sviluppando $\ln(1+w) = w - \frac{w^2}{2} + o(w^3)$ nell'esponente e il pre-fattore in $s/n$, vale l'approssimazione gaussiana (Teorema di De Moivre--Laplace):
+\begin{equation}
+  \prob{Z_n = k} \sim \frac{1}{\sqrt{2\pi n p q}}\exp\!\left(-\frac{(k-np)^2}{2npq}\right)
+\end{equation}
+
+\subsection{Probabilità di deviazione, Borel--Cantelli e disuguaglianza di coda}
+Per l'evento di deviazione $A_n = \{|Y_n - p| > \varepsilon\}$, passando all'approssimazione continua e al cambiamento di variabile $x = \sqrt{\frac{n}{pq}}\left(\frac{k}{n}-p\right)$:
+\begin{equation}
+  \prob{A_n} \simeq \frac{1}{\sqrt{2\pi}}\int_{|x|>\varepsilon\sqrt{\frac{n}{pq}}} \dd x\, \ee^{-x^2/2}
+  = \frac{2}{\sqrt{2\pi}}\int_z^\infty \dd x\, \ee^{-x^2/2}, \qquad z = \varepsilon\sqrt{\frac{n}{pq}}
+\end{equation}
+\begin{lem}[Stima della coda gaussiana]
+Per $z > 0$ (e in particolare per $z > 1$):
+\begin{equation}
+  \int_z^\infty \dd x\, \ee^{-x^2/2}
+  = \int_z^\infty \dd x\, \frac{x}{x}\, \ee^{-x^2/2}
+  \le \frac{1}{z}\int_z^\infty \dd x\, x\, \ee^{-x^2/2}
+  = \frac{\ee^{-z^2/2}}{z} \le \ee^{-z^2/2}
+\end{equation}
+\end{lem}
+Di conseguenza, per $z = \varepsilon\sqrt{\frac{n}{pq}} > 1$, $\prob{A_n} \lesssim \sqrt{\frac{2}{\pi}}\,\ee^{-\frac{1}{2}\frac{n}{pq}\varepsilon^2}$. In termini di convergenza di sequenze, l'enunciato forte corrisponde a $\prob{A_n \text{ i.o.}} = 0$ (eventi di deviazione verificati infinitamente spesso), che per il \emph{primo lemma di Borel--Cantelli} segue da $\sum_n \prob{A_n} < \infty$.
+
+\subsection{Distribuzioni a code larghe}
+A differenza della gaussiana, le distribuzioni a code larghe non decadono esponenzialmente e possono avere momenti divergenti o funzione generatrice dei momenti non definita per $t>0$:
+\begin{itemize}
+  \item \textbf{Variabile di Pareto:} $p(x) = \frac{\alpha}{x_m}\left(\frac{x_m}{x}\right)^{\alpha+1}\theta(x-x_m)$ (normalizzata a $1$). I momenti $M_n = \avg{X^n} = \frac{\alpha x_m^n}{\alpha - n}$ sono finiti solo per $\alpha > n$ (per $\alpha \le 1$ non esiste nemmeno la media).
+  \item \textbf{Distribuzione di Cauchy--Lorentz:} $p(x) = \frac{\gamma}{\pi}\frac{1}{\gamma^2+(x-x_0)^2} \sim |x|^{-2}$ per $|x|\gg\gamma$. È normalizzata, ma $\avg{|X|} = \infty$ (media non definita nel senso di Lebesgue) e il secondo momento diverge.
+\end{itemize}
+
+% =========================================================================
+\section{Asymptotic Equipartition Property (AEP) e entropia di Shannon}
+% =========================================================================
+
+Sia $\vecx = (X_1,\dots,X_n)$ un campione i.i.d.\ da una distribuzione discreta $p(x)$ su un alfabeto finito $\mathcal{X}$ di cardinalità $|\mathcal{X}|$. La probabilità congiunta fattorizza come $p(\vecx) = \prod_{i=1}^n p(X_i)$, quindi il logaritmo normalizzato coincide con una media empirica:
+\begin{equation}
+  \frac{1}{n}\ln p(\vecx) = \frac{1}{n}\sum_{i=1}^n \ln p(X_i)
+\end{equation}
+Il valore atteso di $\ln p(X)$ definisce l'\emph{entropia di Shannon} $H[p(x)]$ (con il comune abuso di notazione $H[X]$):
+\begin{equation}
+  \avg{\ln p(X)} = \sum_{x\in\mathcal{X}} p(x)\ln p(x) = -H[p(x)] = -H[X], \qquad
+  H[X] = -\sum_{x\in\mathcal{X}} p(x)\ln p(x)
+\end{equation}
+Valgono i limiti fondamentali $0 \le H[X] \le \ln|\mathcal{X}|$, con due casi estremi immediati:
+\begin{itemize}
+  \item \textbf{Evento certo} ($p(x_0)=1$): $H[X] = 0$, massima concentrazione della massa di probabilità.
+  \item \textbf{Distribuzione uniforme} ($p(x)=1/|\mathcal{X}|$): $H[X] = \ln|\mathcal{X}|$, massima incertezza.
+\end{itemize}
+
+\begin{teo}[AEP --- proprietà di equipartizione asintotica]
+Se $\vecx = (X_1,\dots,X_n)$ è un campione i.i.d.\ da $p(x)$ con entropia finita, allora
+\begin{equation}
+  \lim_{n\to\infty} \frac{1}{n}\ln p(\vecx) = -H[p(x)] \qquad \text{in probabilità}
+\end{equation}
+\end{teo}
+
+\subsection{Insieme tipico e volume dello spazio delle sequenze}
+Per $n$ grande, la maggior parte della massa di probabilità si concentra sull'insieme delle sequenze $\varepsilon$-tipiche:
+\begin{equation}
+  A_n^\varepsilon = \left\{\vecx \in \mathcal{X}^n : \left|\frac{1}{n}\ln p(\vecx) + H[X]\right| < \varepsilon\right\}
+\end{equation}
+Per l'AEP si ha $\prob{A_n^\varepsilon} \to 1$ quando $n\to\infty$, e ogni sequenza $\vecx \in A_n^\varepsilon$ ha probabilità approssimativamente uniforme:
+\begin{equation}
+  p(\vecx) \simeq \ee^{-n H[X]}
+\end{equation}
+Imponendo $1 = \sum_{\vecx\in\mathcal{X}^n} p(\vecx) \simeq |A_n^\varepsilon|\,\ee^{-n H[X]}$ e confrontando con il volume totale $|\Omega| = |\mathcal{X}|^n = \ee^{n\ln|\mathcal{X}|}$ si ottiene:
+\begin{equation}
+  |A_n^\varepsilon| \simeq \ee^{n H[X]}, \qquad
+  \frac{|A_n^\varepsilon|}{|\Omega|} \simeq \ee^{-n(\ln|\mathcal{X}| - H[X])}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>=stealth]
+    % Spazio totale
+    \draw[rounded corners=4pt, thick] (0,0) rectangle (9.6,4.8);
+    \node[anchor=north west, font=\small] at (0.25,4.55)
+      {$\Omega = \mathcal{X}^n,\quad |\Omega| = |\mathcal{X}|^n$};
+
+    % Insieme tipico (più compatto e centrato in basso)
+    \fill[blue!12] (4.8,1.95) ellipse (2.65 and 0.92);
+    \draw[thick, blue!70!black] (4.8,1.95) ellipse (2.65 and 0.92);
+    \node[font=\small, blue!70!black] at (4.8,2.22) {$A_n^\varepsilon$ (insieme tipico)};
+    \node[font=\footnotesize, blue!70!black] at (4.8,1.65)
+      {$|A_n^\varepsilon| \simeq \ee^{nH[X]},\quad \prob{A_n^\varepsilon}\to 1$};
+
+    % Sequenza atipica ad alta probabilità (in alto a sinistra, fuori dall'ellisse)
+    \fill[red!65!black] (1.1,3.55) circle (1.8pt);
+    \draw[->, red!65!black, thin] (1.28,3.55) -- (2.15,3.55);
+    \node[font=\footnotesize, anchor=west, align=left] at (2.22,3.55)
+      {atipica ad alta prob.\\(es.\ $(1,\dots,1)$)};
+
+    % Coda atipica (in alto a destra, fuori dall'ellisse)
+    \fill[black!75] (8.65,3.55) circle (1.8pt);
+    \draw[->, black!75, thin] (8.47,3.55) -- (7.65,3.55);
+    \node[font=\footnotesize, anchor=east] at (7.58,3.55)
+      {coda atipica};
+
+    % Etichetta generica per il resto dello spazio
+    \node[font=\footnotesize, text=black!70] at (4.8,0.42)
+      {sequenze atipiche / massa trascurabile};
+  \end{tikzpicture}
+  \caption{Rappresentazione qualitativa della partizione di $\Omega$: l'insieme tipico $A_n^\varepsilon$ raccoglie quasi tutta la probabilità pur essendo una frazione esponenzialmente piccola del volume totale quando $H[X] < \ln|\mathcal{X}|$.}
+\end{figure}
+
+\subsection{Caso di Bernoulli}
+Per una sorgente di Bernoulli con $p \in (0,1)$ e $q = 1-p$, l'entropia binaria è $H(p) = -p\ln p - q\ln q$. Assumendo $p > 1/2$:
+\begin{itemize}
+  \item \textbf{Sequenze tipiche:} contengono circa $np$ successi e hanno probabilità $p^{np}q^{nq} = \ee^{-n H(p)}$.
+  \item \textbf{Sequenze estreme (atipiche):} $(1,\dots,1)$ ha probabilità $p^n = \ee^{n\ln p}$ (più alta di quella tipica, ma troppo poche per pesare), mentre $(0,\dots,0)$ ha probabilità $q^n = \ee^{n\ln q}$ (trascurabile).
+  \item \textbf{Valore al picco ($k = np$):} $\binom{n}{np} p^{np} q^{nq} \simeq (2\pi npq)^{-1/2}$.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[>=stealth]
+    \draw[->] (-0.2,0) -- (6.6,0) node[right, font=\small] {$p$};
+    \draw[->] (0,-0.2) -- (0,3.0) node[above, font=\small] {$H(p)$};
+
+    % Curva H(p) = -p ln p - (1-p) ln(1-p) normalizzata su [0,6] e altezza max ~2.5
+    \draw[very thick, blue!70!black, smooth, domain=0.005:0.995, samples=120]
+      plot (\x*6, {3.6*(-\x*ln(\x) - (1-\x)*ln(1-\x))});
+
+    \draw[dashed, gray] (3,0) -- (3,2.5) node[above, black, font=\footnotesize] {$\ln 2$};
+    \node[below, font=\footnotesize] at (0,0) {$0$};
+    \node[below, font=\footnotesize] at (3,0) {$1/2$};
+    \node[below, font=\footnotesize] at (6,0) {$1$};
+
+    % Punto di esempio p > 1/2
+    \fill[red!70!black] (4.8, 1.80) circle (2pt);
+    \draw[dotted] (4.8,0) -- (4.8,1.80);
+    \node[below, font=\footnotesize, red!70!black] at (4.8,0) {$p$};
+  \end{tikzpicture}
+  \caption{Entropia binaria $H(p)$ in funzione di $p$: il massimo $\ln 2$ è raggiunto per $p = 1/2$.}
+\end{figure}
+\end{document}

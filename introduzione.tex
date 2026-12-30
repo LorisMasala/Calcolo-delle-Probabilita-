@@ -1,0 +1,1090 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc,decorations.pathreplacing}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,calc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\theoremstyle{definition}
+\newtheorem{oss}{Osservazione}[section]
+\newtheorem{defi}{Definizione}[section]
+\newtheorem{teo}{Teorema}[section]
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\avg}[1]{\left\langle #1 \right\rangle}
+
+\title{%
+  {\small\textsc{Sapienza Universit\`a di Roma} --- \textsc{Facolt\`a di Scienze Matematiche, Fisiche e Naturali}}\\[0.15em]
+  {\footnotesize\textsc{Dipartimento di Fisica --- Calcolo delle Probabilit\`a}}\\[0.5em]
+  \textbf{Fondamenti di Calcolo delle Probabilit\`a}\\
+  \large Nozioni Elementari, Distribuzioni Notevoli e Metodi Asintotici
+}
+\author{}
+\date{Anno 2026--2027}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Assiomi della probabilit\`a e teorema di inclusione-esclusione}
+% =========================================================================
+
+\subsection{Assiomi della probabilit\`a e conseguenze}
+Sia $\Omega$ uno spazio campionario discreto (finito o numerabile) e $\mathcal{F} \subseteq \mathcal{P}(\Omega)$ una famiglia di eventi\footnote{%
+Per semplicità possiamo porre $\mathcal{F} \equiv \mathcal{P}(\Omega)$, dunque considerare come eventi tutti i sottoinsiemi di $\Omega$} (una $\sigma$-algebra, tale che $\emptyset \in \mathcal{F}$, chiusa rispetto al complementare e rispetto alle unioni numerabili). Una probabilit\`a \`e una funzione $P : \mathcal{F} \to [0,1]$ che soddisfa:
+\begin{enumerate}
+  \item \textbf{Non negativit\`a:} $P(E) \ge 0$ per ogni $E \in \mathcal{F}$;
+  \item \textbf{Normalizzazione:} $P(\Omega) = 1$;
+  \item \textbf{$\sigma$-additivit\`a:} per ogni successione $\{A_n\}_{n\in\mathbb{N}}$ di eventi a due a due disgiunti,
+  \begin{equation}
+    P\!\left(\bigcup_{n\in\mathbb{N}} A_n\right) = \sum_{n\in\mathbb{N}} P(A_n)
+  \end{equation}
+\end{enumerate}
+
+Nel caso finito o numerabile, la probabilit\`a \`e univocamente determinata dalla densit\`a di probabilit\`a sui singoletti $p(\omega) = P(\{\omega\})$ tramite $P(A) = \sum_{\omega\in A} p(\omega)$ per ogni $A \subseteq \Omega$, con condizione di normalizzazione $\sum_{\omega\in\Omega} p(\omega) = 1$.
+
+\begin{oss}[Nullit\`a dell'insieme vuoto e additivit\`a finita]
+  Ponendo $A_n = \emptyset$ per ogni $n \in \mathbb{N}$ nella $\sigma$-additivit\`a si ottiene $x = P(\emptyset) = \sum_{n\in\mathbb{N}} x$, da cui $P(\emptyset) = 0$. L'additivit\`a finita segue estendendo una successione finita $A_1,\dots,A_k$ con $A_n = \emptyset$ per $n>k$.
+\end{oss}
+
+Dall'additivit\`a finita seguono le identit\`a elementari:
+\begin{itemize}
+  \item \textbf{Complementare:} poich\'e $A \cap A^c = \emptyset$ e $A \cup A^c = \Omega$, si ha $P(A^c) = 1 - P(A)$.
+  \item \textbf{Differenza insiemistica:} per $B \subseteq A$, $P(A \setminus B) = P(A) - P(B)$.
+  \item \textbf{Unione di due eventi:}
+  \begin{equation}
+    P(A \cup B) = P\bigl((A \setminus (A\cap B)) \cup (B \setminus (A\cap B)) \cup (A\cap B)\bigr) = P(A) + P(B) - P(A\cap B)
+  \end{equation}
+\end{itemize}
+
+\begin{oss}[Continuit\`a e subadditivit\`a]
+  Dalla $\sigma$-additivit\`a seguono la continuit\`a dal basso (per $A_1 \subset A_2 \subset \cdots$, $\lim_{n\to\infty} P(A_n) = P(\bigcup_{n=1}^\infty A_n)$), la continuit\`a dall'alto (per $B_1 \supset B_2 \supset \cdots$, $\lim_{n\to\infty} P(B_n) = P(\bigcap_{n=1}^\infty B_n)$) e la subadditivit\`a $P(\bigcup_n A_n) \le \sum_n P(A_n)$.
+\end{oss}
+
+\begin{oss}[Funzione caratteristica/indicatrice di un insieme]
+  Nel caso continuo, usando la funzione caratteristica $\chi_A$, l'intersezione corrisponde al prodotto $\chi_{A\cap B}(x) = \chi_A(x)\chi_B(x)$.
+\end{oss}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+  % Spazio campionario Omega
+  \draw[rounded corners=6pt,thick] (-3.2,-1.9) rectangle (3.2,1.9);
+  \node[above left,inner sep=4pt] at (3.2,-1.9) {$\Omega$};
+
+  % Riempimento dei due insiemi A e H
+  \fill[blue!18] (-1.0,0) circle (1.25cm);
+  \fill[teal!18] (1.0,0) circle (1.25cm);
+
+  % Evidenziazione dell'intersezione A cap H
+  \begin{scope}
+    \clip (-1.0,0) circle (1.25cm);
+    \fill[teal!60!blue!45] (1.0,0) circle (1.25cm);
+  \end{scope}
+
+  % Contorni
+  \draw[thick,blue!70!black] (-1.0,0) circle (1.25cm);
+  \draw[thick,teal!70!black] (1.0,0) circle (1.25cm);
+
+  % Etichette
+  \node[blue!70!black,font=\bfseries] at (-1.75,1.25) {$A$};
+  \node[teal!70!black,font=\bfseries] at (1.75,1.25) {$H$};
+  \node[font=\small\bfseries] at (0,0) {$A\cap H$};
+\end{tikzpicture}
+\end{center}
+
+
+\subsection{Teorema di inclusione-esclusione}
+\subsubsection{Trattazione euristica per tre eventi}
+Consideriamo l'unione di tre eventi $A, B, C \subseteq \Omega$. Sommando $P(A) + P(B) + P(C)$ contiamo due volte le intersezioni a due a due e tre volte l'intersezione tripla. Sottraendo $P(A\cap B) + P(A\cap C) + P(B\cap C)$ rimuoviamo eccessivamente $A\cap B\cap C$, che va quindi riaggiunto:
+\begin{align}
+  P(A \cup B \cup C)
+  &= P\bigl((A \cup B) \cup C\bigr) = P(A\cup B) + P(C) - P\bigl((A\cup B)\cap C\bigr) \nonumber\\
+  &= P(A) + P(B) - P(A\cap B) + P(C) - P\bigl((A\cap C)\cup(B\cap C)\bigr) \nonumber\\
+  &= P(A) + P(B) + P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\cap B\cap C)
+\end{align}
+In termini di funzioni caratteristiche vale $\chi_{A\cap B} = \chi_A \chi_B$ e $\chi_{A\cup B} = 1 - (1-\chi_A)(1-\chi_B) = \chi_A + \chi_B - \chi_A\chi_B$, da cui l'integrazione rispetto a $P$ riproduce la legge.
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  panel/.style={rounded corners=6pt, draw=black!55, fill=white, line width=0.8pt},
+  venncircle/.style={draw=black!85, line width=0.9pt},
+  pairFill/.style={fill=teal!48},
+  tripleFill/.style={fill=orange!70}
+]
+
+  % Parametri cerchi (piu' spazio verticale per titoli e didascalie)
+  \def\r{0.92cm}
+  \def\cA{(0,0.22)}
+  \def\cB{(-0.72,-0.72)}
+  \def\cC{(0.72,-0.72)}
+
+  % Titolo e formula generale
+  \node[font=\large\bfseries] at (0,3.45)
+    {Principio di inclusione-esclusione per tre insiemi};
+  \node[font=\normalsize] at (0,2.92)
+    {$P(A\cup B\cup C) = \sum P(A_i) - \sum_{i<j} P(A_i\cap A_j) + P(A\cap B\cap C)$};
+
+  % =========================================================
+  % PANNELLO 1: Somma degli insiemi individuali
+  % =========================================================
+  \begin{scope}[shift={(-5.6,0)}]
+    \draw[panel] (-2.7,-2.45) rectangle (2.7,2.45);
+    \node[font=\small\bfseries] at (0,2.08) {Passo 1: Somma};
+    \node[font=\small] at (0,1.66) {$\sum P(A_i)$};
+
+    \fill[blue!20, even odd rule]
+      \cA circle (\r) \cB circle (\r) \cC circle (\r);
+
+    \draw[venncircle] \cA circle (\r);
+    \draw[venncircle] \cB circle (\r);
+    \draw[venncircle] \cC circle (\r);
+
+    \node[font=\small\bfseries] at (0,1.34) {$A$};
+    \node[font=\small\bfseries] at (-1.92,-1.18) {$B$};
+    \node[font=\small\bfseries] at (1.92,-1.18) {$C$};
+
+    \node[font=\footnotesize, text=black!75] at (0,-2.12) {Sovrastima le sovrapposizioni};
+  \end{scope}
+
+  % =========================================================
+  % PANNELLO 2: Sottrazione intersezioni a due
+  % =========================================================
+  \begin{scope}[shift={(0,0)}]
+    \draw[panel] (-2.7,-2.45) rectangle (2.7,2.45);
+    \node[font=\small\bfseries] at (0,2.08) {Passo 2: Sottrai a due};
+    \node[font=\small] at (0,1.66) {$-\sum_{i<j} P(A_i\cap A_j)$};
+
+    \begin{scope}
+      \clip \cA circle (\r);
+      \fill[pairFill] \cB circle (\r);
+    \end{scope}
+    \begin{scope}
+      \clip \cA circle (\r);
+      \fill[pairFill] \cC circle (\r);
+    \end{scope}
+    \begin{scope}
+      \clip \cB circle (\r);
+      \fill[pairFill] \cC circle (\r);
+    \end{scope}
+
+    \draw[venncircle] \cA circle (\r);
+    \draw[venncircle] \cB circle (\r);
+    \draw[venncircle] \cC circle (\r);
+
+    \node[font=\small\bfseries] at (0,1.34) {$A$};
+    \node[font=\small\bfseries] at (-1.92,-1.18) {$B$};
+    \node[font=\small\bfseries] at (1.92,-1.18) {$C$};
+
+    \node[font=\footnotesize, text=black!75] at (0,-2.12) {Rimuove anche il centro};
+  \end{scope}
+
+  % =========================================================
+  % PANNELLO 3: Riaggiunta intersezione tripla
+  % =========================================================
+  \begin{scope}[shift={(5.6,0)}]
+    \draw[panel] (-2.7,-2.45) rectangle (2.7,2.45);
+    \node[font=\small\bfseries] at (0,2.08) {Passo 3: Riaggiungi};
+    \node[font=\small] at (0,1.66) {$+P(A\cap B\cap C)$};
+
+    \begin{scope}
+      \clip \cA circle (\r);
+      \clip \cB circle (\r);
+      \fill[tripleFill] \cC circle (\r);
+    \end{scope}
+
+    \draw[venncircle] \cA circle (\r);
+    \draw[venncircle] \cB circle (\r);
+    \draw[venncircle] \cC circle (\r);
+
+    \node[font=\small\bfseries] at (0,1.34) {$A$};
+    \node[font=\small\bfseries] at (-1.92,-1.18) {$B$};
+    \node[font=\small\bfseries] at (1.92,-1.18) {$C$};
+
+    % Puntatore ben staccato da C e dal bordo
+    \draw[->, thick, black!85] (1.35,0.42) -- (0.04,-0.32);
+    \node[font=\scriptsize, anchor=west] at (1.38,0.46) {$A\cap B\cap C$};
+
+    \node[font=\footnotesize, text=black!75] at (0,-2.12) {Ripristina il nucleo centrale};
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\end{center}
+
+\subsubsection{Dimostrazione per induzione (non in programma)}
+\begin{teo}[Inclusione-esclusione per $n$ eventi]
+  Per $A_1,\dots,A_n \subseteq \Omega$,
+  \begin{equation}
+    P\!\left(\bigcup_{i=1}^n A_i\right)
+    = \sum_{k=1}^n (-1)^{k+1} \sum_{\substack{J \subseteq \{1,\dots,n\} \\ |J|=k}} P\!\left(\bigcap_{i\in J} A_i\right)
+  \end{equation}
+\end{teo}
+
+\begin{proof}[Dimostrazione per induzione]
+  \textbf{Base ($n=2$).} Per l'additivit\`a su unioni disgiunte,
+  \[
+    P(A_1 \cup A_2) = P(A_1) + P(A_2) - P(A_1 \cap A_2)
+  \]
+
+  \textbf{Passo induttivo.} Si supponga la formula valida per $n-1$ eventi. Ponendo $B_{n-1} = \bigcup_{i=1}^{n-1} A_i$ e applicando il caso $n=2$ a $\bigcup_{i=1}^n A_i = B_{n-1} \cup A_n$, si ottiene
+  \begin{equation}
+    P\!\left(\bigcup_{i=1}^n A_i\right)
+    = P(B_{n-1}) + P(A_n) - P(A_n \cap B_{n-1})
+  \end{equation}
+  Poich\'e $A_n \cap B_{n-1} = \bigcup_{i=1}^{n-1} (A_n \cap A_i)$ \`e l'unione di $n-1$ eventi, l'ipotesi induttiva applicata a $B_{n-1}$ e ad $A_n \cap B_{n-1}$ fornisce
+  \begin{align}
+    P\!\left(\bigcup_{i=1}^n A_i\right)
+    &= \sum_{k=1}^{n-1} (-1)^{k+1} \sum_{\substack{J \subseteq \{1,\dots,n-1\} \\ |J|=k}}
+       P\!\left(\bigcap_{i\in J} A_i\right)
+       + P(A_n) \notag \\
+    &\quad - \sum_{k=1}^{n-1} (-1)^{k+1} \sum_{\substack{J \subseteq \{1,\dots,n-1\} \\ |J|=k}}
+       P\!\left(\bigcap_{i\in J \cup \{n\}} A_i\right)
+  \end{align}
+  Nel secondo termine, l'identit\`a $\bigcap_{i\in J}(A_n \cap A_i) = \bigcap_{i\in J\cup\{n\}} A_i$ consente di riscrivere la somma come contributo dei sottoinsiemi di $\{1,\dots,n\}$ che contengono $n$. Raggruppando:
+  \begin{itemize}
+    \item i sottoinsiemi $J \subseteq \{1,\dots,n-1\}$ di cardinalit\`a $k \in \{1,\dots,n-1\}$ (prima somma);
+    \item il singolo evento $P(A_n)$ (corrispondente a $k=1$ con l'indice $n$);
+    \item i sottoinsiemi $J \cup \{n\}$ di cardinalit\`a $k+1 \in \{2,\dots,n\}$ (seconda somma, con segno cambiato),
+  \end{itemize}
+  si riottiene esattamente la formula per $n$:
+  \[
+    P\!\left(\bigcup_{i=1}^n A_i\right)
+    = \sum_{k=1}^{n} (-1)^{k+1} \sum_{\substack{I \subseteq \{1,\dots,n\} \\ |I|=k}}
+      P\!\left(\bigcap_{i\in I} A_i\right) \qedhere
+  \]
+\end{proof}
+
+% =========================================================================
+\section{Probabilit\`a condizionata}
+% =========================================================================
+
+\subsection{Probabilit\`a di intersezione di insiemi}
+\begin{defi}[Probabilit\`a condizionata]
+  Dati due eventi $A, H \subseteq \Omega$ con $P(H) > 0$, la \textbf{probabilit\`a condizionata} di $A$ dato $H$ \`e definita come
+  \begin{equation}
+    P(A \mid H) = \frac{P(A \cap H)}{P(H)}
+  \end{equation}
+  In generale la relazione non \`e simmetrica: $P(A \mid H) \neq P(H \mid A)$.
+\end{defi}
+La probabilit\`a congiunta / intersezione \`e data da
+\begin{equation}
+  P(A \cap H) = P(H)\,P(A \mid H)
+  \label{intersection}
+\end{equation}
+\begin{defi}[Eventi indipendenti]
+  Due eventi $A$ e $H$ si dicono \textbf{indipendenti} se il verificarsi di $H$ non altera la probabilit\`a di $A$, ovvero
+  \begin{equation}
+    P(A \mid H) = P(A) \iff P(A \cap H) = P(A)\,P(H)
+  \end{equation}
+\end{defi}
+Per una famiglia di eventi $B_1,\dots,B_n$ non autoescludenti, l'iterazione della'Eq. \eqref{intersection} fornisce la \textbf{formula di moltiplicazione} per l'intersezione:
+\begin{align}
+  P\!\left(\bigcap_{j=1}^n B_j\right)
+  &= P\!\left(B_n \,\middle|\, \bigcap_{j=1}^{n-1} B_j\right) P\!\left(\bigcap_{j=1}^{n-1} B_j\right) \nonumber\\
+  &= P\!\left(B_n \,\middle|\, \bigcap_{j=1}^{n-1} B_j\right) P\!\left(B_{n-1} \,\middle|\, \bigcap_{j=1}^{n-2} B_j\right) \cdots P(B_3 \mid B_2 \cap B_1)\,P(B_2 \mid B_1)\,P(B_1)
+\end{align}
+Aggiungendo l'ipotesi che gli eventi sono mutuamente indipendenti si ottine:
+\begin{equation}
+    P\!\left(\bigcap_{j=1}^n B_j\right) = \prod_{j=1}^n P(B_j)
+\end{equation}
+
+\subsection{Formula di Bayes}
+Sia $\{H_1,\dots,H_n\}$ una partizione di $\Omega$ (eventi a due a due disgiunti la cui unione \`e $\Omega$) e sia $A \subseteq \Omega$ un evento generico. Poich\'e $A = \bigcup_{i=1}^n (A \cap H_i)$ con intersezioni disgiunte, per additivit\`a e definizione di probabilit\`a condizionata vale il \textbf{teorema della probabilit\`a completa}:
+\begin{equation}
+  P(A) = \sum_{i=1}^n P(A \cap H_i) = \sum_{i=1}^n P(A \mid H_i)\,P(H_i)
+\end{equation}
+Dalla formula dell'intersezione di eventi si ricava
+\begin{equation}
+    P(A \cap H_i) = P(A \mid H_i)\,P(H_i) = P(H_i \mid A)\,P(A)
+\end{equation}
+Assumendo $P(A) > 0$ si ricava la \textbf{formula di Bayes}:
+\begin{equation}
+  P(H_i \mid A) = \frac{P(A \mid H_i)\,P(H_i)}{P(A)}
+\end{equation}
+dove, se immaginiamo $A$ come l'evento osservato in un esperimento e le $H_i$ come le ipotesi/cause possibili,
+possiamo interpretare i termini come:
+\begin{itemize}
+  \item $P(H_i)$ \`e la probabilit\`a \emph{a priori} (\textbf{prior});
+  \item $P(A \mid H_i)$ \`e la verosimiglianza (\textbf{likelihood});
+  \item $P(H_i \mid A)$ \`e la probabilit\`a \emph{a posteriori} (\textbf{posterior});
+  \item $P(A) = \sum_{j=1}^n P(A \mid H_j)\,P(H_j)$ \`e la costante di normalizzazione, calcolata tramite il teorema della probabilit\`a completa.
+\end{itemize}
+
+\subsection{Esempi di inferenza}
+\subsubsection{Lancio di una moneta (scatola di monete)}
+Si consideri una scatola contenente due monete: una regolare ($H_1$, con $P_1(\text{testa}) = \tfrac{1}{2}$) e una truccata ($H_2$, con $P_2(\text{croce})$ assegnata, ad es. $\tfrac{3}{4}$ o il valore fissato negli appunti), con prior equiprobabili $P(H_1) = P(H_2) = \tfrac{1}{2}$. Pescata una moneta e osservato un esito $A$ (ad esempio testa o croce), l'aggiornamento bayesiano fornisce
+\begin{equation}
+  P(H_i \mid A) = \frac{P(A \mid H_i)\,P(H_i)}{P(A \mid H_1)\,P(H_1) + P(A \mid H_2)\,P(H_2)}, \qquad i \in \{1,2\}
+\end{equation}
+
+\subsubsection{Test diagnostico}
+Siano $S$ l'evento ``soggetto sano'' e $M$ (o $H$ nella notazione degli appunti) l'evento ``soggetto malato/positivo alla condizione'', con prevalenza $P(M)$ e $P(S) = 1 - P(M)$. Indichiamo con $p_e = P(p \mid S)$ la probabilit\`a di falso positivo e con $p_e^* = P(m \mid M)$ la probabilit\`a di falso negativo. La probabilit\`a marginale di test positivo \`e
+\begin{align}
+  P(p)
+  &= P(p \mid S)\,P(S) + P(p \mid M)\,P(M) \nonumber\\
+  &= p_e\bigl(1 - P(M)\bigr) + (1 - p_e^*)\,P(M) \nonumber\\
+  &= p_e + P(M)\bigl[1 - (p_e + p_e^*)\bigr]
+\end{align}
+Per Bayes, la probabilit\`a di essere effettivamente malato dato un test positivo \`e
+\begin{equation}
+  P(M \mid p) = \frac{P(p \mid M)\,P(M)}{P(p)} = \frac{1 - p_e^*}{\dfrac{p_e}{P(M)} + \bigl[1 - (p_e + p_e^*)\bigr]}
+\end{equation}
+Nel regime di malattia rara e tassi d'errore piccoli ($p_e, p_e^* \ll 1$), il termine $\frac{p_e}{P(M)}$ domina al denominatore: se $p_e$ non \`e molto pi\`u piccolo di $P(M)$, $P(M \mid p)$ pu\`o risultare sorprendentemente bassa.
+
+% =========================================================================
+\section{Metodo di Laplace e approssimazione di Stirling}
+% =========================================================================
+
+\subsection{Richiami: integrali gaussiani, funzione Gamma di Eulero e momenti}
+Prima di ricavare lo sviluppo asintotico del metodo di Laplace richiamiamo per esteso gli integrali fondamentali che compaiono nei calcoli.\footnote{%
+Riprendo le note condivise dal docente.}
+
+\subsubsection{Integrale gaussiano}
+Consideriamo l'integrale
+\begin{equation}
+  I(A,B) = \int_{-\infty}^{+\infty} \ee^{-Ax^2 \pm Bx}\,\dd x, \qquad A > 0
+\end{equation}
+Per $B = 0$, il cambio di variabile $z = \sqrt{A}\,x$ dà $I(A,0) = A^{-1/2} I_G$, dove $I_G = \int_{-\infty}^{+\infty} \ee^{-z^2}\,\dd z$. Elevando al quadrato e passando a coordinate polari ($x = r\cos\theta$, $y = r\sin\theta$, $\dd x\,\dd y = r\,\dd r\,\dd\theta$):
+\begin{equation}
+  I_G^2
+  = \int_{-\infty}^{+\infty}\!\int_{-\infty}^{+\infty} \ee^{-(x^2+y^2)}\,\dd x\,\dd y
+  = \int_0^{2\pi}\!\dd\theta \int_0^\infty r\,\ee^{-r^2}\,\dd r
+  = 2\pi \left[-\frac{1}{2}\ee^{-r^2}\right]_0^\infty
+  = \pi
+\end{equation}
+da cui $I_G = \sqrt{\pi}$ e quindi
+\begin{equation}
+  I(A,0) = \sqrt{\frac{\pi}{A}}
+\end{equation}
+Per $B \neq 0$, completiamo il quadrato:
+\begin{equation}
+  \left(\sqrt{A}\,x \mp \frac{B}{2\sqrt{A}}\right)^2
+  = Ax^2 \mp Bx + \frac{B^2}{4A}
+  \implies
+  -Ax^2 \pm Bx = -\left(\sqrt{A}\,x \mp \frac{B}{2\sqrt{A}}\right)^2 + \frac{B^2}{4A}
+\end{equation}
+Traslando la variabile di integrazione si ottiene
+\begin{equation}
+  I(A,B) = \ee^{B^2/(4A)} \int_{-\infty}^{+\infty} \ee^{-(\sqrt{A}\,x \mp B/(2\sqrt{A}))^2}\,\dd x = \sqrt{\frac{\pi}{A}}\,\ee^{B^2/(4A)}
+\end{equation}
+
+\subsubsection{Funzione Gamma di Eulero}
+Integrando per parti su $[0,\infty)$ si ha $\int_0^\infty \ee^{-x}\,\dd x = 1$, $\int_0^\infty x\,\ee^{-x}\,\dd x = 1$, $\int_0^\infty x^2\ee^{-x}\,\dd x = 2$, e per induzione $\int_0^\infty x^k\ee^{-x}\,\dd x = k!$. La \textbf{funzione Gamma di Eulero} estende il fattoriale ai reali positivi:
+\begin{equation}
+  \Gamma(z) = \int_0^\infty x^{z-1}\ee^{-x}\,\dd x, \qquad z > 0
+\end{equation}
+Una integrazione per parti (poiché $[-x^z\ee^{-x}]_0^\infty = 0$ per $z>0$) fornisce la relazione ricorsiva
+\begin{equation}
+  \Gamma(z+1) = z\,\Gamma(z)
+\end{equation}
+Con $\Gamma(1) = 1$ si ha $\Gamma(n) = (n-1)!$, cioè $n! = \Gamma(n+1)$. Per $z = \tfrac{1}{2}$, il cambio di variabile $x = w^2$ ($\dd x = 2w\,\dd w$) dà
+\begin{equation}
+  \Gamma\!\left(\frac{1}{2}\right)
+  = \int_0^\infty x^{-1/2}\ee^{-x}\,\dd x
+  = 2\int_0^\infty \ee^{-w^2}\,\dd w
+  = \int_{-\infty}^{+\infty} \ee^{-w^2}\,\dd w
+  = \sqrt{\pi}
+\end{equation}
+Applicando ripetutamente $\Gamma(z+1) = z\,\Gamma(z)$ si ottengono i valori semi-interi:
+\begin{equation}
+  \Gamma\!\left(k+\frac{1}{2}\right)
+  = \frac{(2k-1)(2k-3)\cdots 3\cdot 1}{2^k}\sqrt{\pi}
+  = \frac{(2k-1)!!}{2^k}\sqrt{\pi}
+\end{equation}
+
+\subsubsection{Momenti gaussiani}
+Definiamo
+\begin{equation}
+  J_n(A) = \int_{-\infty}^{+\infty} x^n \ee^{-Ax^2}\,\dd x, \qquad A > 0
+\end{equation}
+Per $n$ dispari l'integrando è dispari e quindi $J_n(A) = 0$. Per $n = 2k$ pari, usando la simmetria e il cambio di variabile $t = Ax^2$ ($x = \sqrt{t/A}$, $\dd x = \frac{\dd t}{2\sqrt{At}}$):
+\begin{align}
+  J_{2k}(A)
+  &= 2\int_0^\infty x^{2k}\ee^{-Ax^2}\,\dd x
+  = 2\int_0^\infty \frac{\dd t}{2\sqrt{At}}\left(\frac{t}{A}\right)^k \ee^{-t} \nonumber\\
+  &= \frac{1}{A^{k+1/2}}\int_0^\infty t^{k-1/2}\ee^{-t}\,\dd t
+  = \frac{\Gamma\!\left(k+\tfrac{1}{2}\right)}{A^{k+1/2}}
+  = \sqrt{\frac{\pi}{A}}\,\frac{(2k-1)!!}{(2A)^k}
+\end{align}
+In particolare, per la gaussiana standard $A = \tfrac{1}{2}$ normalizzata da $\frac{1}{\sqrt{2\pi}}$, i momenti $\avg{z^{2k}} = \frac{1}{\sqrt{2\pi}} J_{2k}(1/2) = (2k-1)!!$ valgono:
+\begin{equation}
+  \avg{z^2} = 1, \qquad \avg{z^4} = 3, \qquad \avg{z^6} = 15
+\end{equation}
+mentre tutti i momenti dispari $\avg{z^{2k+1}}$ sono nulli.
+
+\subsection{Metodo di Laplace e calcolo esplicito delle correzioni $O(\lambda^{-1})$}
+Consideriamo l'integrale
+\begin{equation}
+  I(\lambda) = \int_a^b \ee^{\lambda f(x)}\,\dd x
+\end{equation}
+dove $f \in C^\infty$ ammette un unico massimo interno $x_0 \in (a,b)$ con $f_0'' \equiv f''(x_0) < 0$ (in fisica statistica $\lambda$ gioca il ruolo del numero di particelle o dell'inverso della temperatura).
+
+\subsubsection{Scala dominante e sviluppo di Taylor}
+Lontano da $x_0$ si ha $f(x) < f_0$, per cui il contributo di $\ee^{\lambda f(x)}$ è soppresso esponenzialmente rispetto a $\ee^{\lambda f_0}$. Sviluppando $f(x)$ in serie di Taylor intorno a $x_0$:
+\begin{equation}
+  f(x)
+  = f_0 - \frac{1}{2}|f_0''|(x-x_0)^2 + \frac{f_0'''}{3!}(x-x_0)^3 + \frac{f_0^{(4)}}{4!}(x-x_0)^4 + O\!\left((x-x_0)^5\right)
+\end{equation}
+Nell'esponente $\lambda f(x)$ il termine quadratico $-\frac{1}{2}\lambda |f_0''|(x-x_0)^2$ fissa la larghezza caratteristica della regione dominante:
+\begin{equation}
+  |x-x_0| \sim (\lambda |f_0''|)^{-1/2}
+\end{equation}
+Introduciamo la variabile adimensionale
+\begin{equation}
+  z = \sqrt{|f_0''|\lambda}\,(x-x_0), \qquad \dd x = \frac{\dd z}{\sqrt{|f_0''|\lambda}}
+\end{equation}
+Poiché i contributi esterni a un intorno di $x_0$ sono esponenzialmente piccoli in $\lambda$ (trascurabili rispetto a qualunque potenza $\lambda^{-m}$), possiamo estendere gli estremi di integrazione a $(-\infty,+\infty)$. Sostituendo $(x-x_0)^m = (\lambda |f_0''|)^{-m/2} z^m$ in $\lambda f(x)$:
+\begin{align}
+  \lambda f(x)
+  &= \lambda f_0 - \frac{z^2}{2}
+     + \frac{f_0'''}{3!\,|f_0''|^{3/2}}\,\lambda^{-1/2} z^3
+     + \frac{f_0^{(4)}}{4!\,(f_0'')^2}\,\lambda^{-1} z^4
+     + O\!\left(\lambda^{-3/2}\right) \nonumber\\
+  &= \lambda f_0 - \frac{z^2}{2} + \frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + O\!\left(\lambda^{-3/2}\right)
+\end{align}
+dove abbiamo posto
+\begin{equation}
+  A = |f_0''|, \qquad B = \frac{f_0'''}{3!\,|f_0''|^{3/2}}, \qquad C = \frac{f_0^{(4)}}{4!\,(f_0'')^2}
+\end{equation}
+L'integrale diventa dunque
+\begin{equation}
+  I(\lambda) = \frac{\ee^{\lambda f_0}}{\sqrt{A\lambda}}
+  \int_{-\infty}^{+\infty} \ee^{-z^2/2}
+  \exp\!\left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + O(\lambda^{-3/2})\right)\dd z
+\end{equation}
+
+\subsubsection{Espansione del fattore non gaussiano e raccolta per potenze di $\lambda^{-1/2}$}
+Indichiamo con $u = \frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + O(\lambda^{-3/2})$ la parte non gaussiana dell'esponente. Espandendo $\ee^u = 1 + u + \frac{1}{2}u^2 + \cdots$:
+\begin{align}
+  \exp(u)
+  &= 1
+     + \left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \cdots\right)
+     + \frac{1}{2}\left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \cdots\right)^2
+     + \cdots \nonumber\\
+  &= 1 + \frac{B}{\sqrt{\lambda}}z^3
+     + \frac{1}{\lambda}\!\left(Cz^4 + \frac{B^2}{2}z^6\right)
+     + O\!\left(\lambda^{-3/2}\right)
+\end{align}
+È essenziale notare che la correzione a $\lambda^{-1}$ riceve due contributi: uno lineare da $C z^4$ (sviluppo di $f$ al quarto ordine) e uno quadratico da $\frac{B^2}{2} z^6$ (quadrato del termine cubico nell'esponenziale). I termini di ordine $\lambda^{-3/2}$ contengono solo potenze dispari di $z$ ($z^5, z^7, z^9$) e si annullano sotto integrazione gaussiana, per cui il termine successivo non nullo è $O(\lambda^{-2})$.
+
+\subsubsection{Integrazione termine a termine}
+Moltiplicando per $\ee^{-z^2/2}$ e integrando su $\mathbb{R}$:
+\begin{align}
+  \int_{-\infty}^{+\infty} \ee^{-z^2/2} \exp(u)\,\dd z
+  &= \int_{-\infty}^{+\infty} \ee^{-z^2/2}\,\dd z
+     + \frac{B}{\sqrt{\lambda}}\int_{-\infty}^{+\infty} z^3\ee^{-z^2/2}\,\dd z \nonumber\\
+  &\quad + \frac{C}{\lambda}\int_{-\infty}^{+\infty} z^4\ee^{-z^2/2}\,\dd z
+     + \frac{B^2}{2\lambda}\int_{-\infty}^{+\infty} z^6\ee^{-z^2/2}\,\dd z
+     + O(\lambda^{-2}) \nonumber\\
+  &= \sqrt{2\pi}\left[1 + 0 + \frac{C}{\lambda}\avg{z^4} + \frac{B^2}{2\lambda}\avg{z^6} + O(\lambda^{-2})\right] \nonumber\\
+  &= \sqrt{2\pi}\left[1 + \frac{1}{\lambda}\!\left(3C + \frac{15}{2}B^2\right) + O(\lambda^{-2})\right]
+\end{align}
+Riesprimendo $A, B, C$ in termini delle derivate di $f$ in $x_0$:
+\begin{equation}
+  3C = 3\cdot \frac{f_0^{(4)}}{4!\,(f_0'')^2} = \frac{f_0^{(4)}}{8(f_0'')^2}, \qquad
+  \frac{15}{2}B^2 = \frac{15}{2}\cdot \frac{(f_0''')^2}{36\,|f_0''|^3} = \frac{5(f_0''')^2}{24|f_0''|^3}
+\end{equation}
+Si ottiene così la formula di Laplace completa fino all'ordine $O(\lambda^{-1})$:
+\begin{equation}
+  I(\lambda)
+  = \sqrt{\frac{2\pi}{|f_0''|\lambda}}\,\ee^{\lambda f_0}
+    \left[1 + \frac{1}{\lambda}\!\left(\frac{f_0^{(4)}}{8(f_0'')^2} + \frac{5(f_0''')^2}{24|f_0''|^3}\right) + O(\lambda^{-2})\right]
+\end{equation}
+
+\subsection{Approssimazione di Stirling e correzione $1/n$}
+Partiamo dalla rappresentazione integrale del fattoriale tramite la funzione Gamma:
+\begin{equation}
+  n! = \Gamma(n+1) = \int_0^\infty \ee^{-t} t^n\,\dd t
+\end{equation}
+Con il cambio di variabile $t = nx$ ($\dd t = n\,\dd x$):
+\begin{equation}
+  n! = n^{n+1}\int_0^\infty \ee^{n(\ln x - x)}\,\dd x
+\end{equation}
+L'integrale è della forma $I(\lambda)$ con $\lambda = n$ e $f(x) = \ln x - x$. Derivando:
+\begin{equation}
+  f'(x) = \frac{1}{x} - 1 = 0 \implies x_0 = 1, \qquad
+  f''(x) = -\frac{1}{x^2}, \qquad
+  f'''(x) = \frac{2}{x^3}, \qquad
+  f^{(4)}(x) = -\frac{6}{x^4}
+\end{equation}
+Valutate nel massimo $x_0 = 1$:
+\begin{equation}
+  f_0 = -1, \qquad f_0'' = -1, \qquad f_0''' = 2, \qquad f_0^{(4)} = -6
+\end{equation}
+Calcoliamo separatamente i due termini della correzione asintotica:
+\begin{equation}
+  \frac{f_0^{(4)}}{8(f_0'')^2} = \frac{-6}{8(-1)^2} = -\frac{3}{4}, \qquad
+  \frac{5(f_0''')^2}{24|f_0''|^3} = \frac{5\cdot 2^2}{24\cdot 1^3} = \frac{20}{24} = \frac{5}{6}
+\end{equation}
+Sommando i due contributi:
+\begin{equation}
+  -\frac{3}{4} + \frac{5}{6} = \frac{-9 + 10}{12} = \frac{1}{12}
+\end{equation}
+Moltiplicando per $n^{n+1}\sqrt{\frac{2\pi}{|f_0''|n}}\,\ee^{n f_0} = \sqrt{2\pi n}\,n^n\ee^{-n}$ si ottiene la formula di Stirling con la correzione al primo ordine:
+\begin{equation}
+  n! = \sqrt{2\pi n}\,n^n\ee^{-n}\!\left[1 + \frac{1}{12n} + O(n^{-2})\right]
+\end{equation}
+L'esempio chiarisce il ruolo del termine quadratico $B^2$: ometterlo lascerebbe solo $-\frac{3}{4n}$, errato sia in modulo sia in segno.
+
+\begin{center}
+\begin{tabular}{rrrr}
+  \hline
+  $n$ & $n!$ & $\sqrt{2\pi n}\,n^n\ee^{-n}$ & con $(1 + \tfrac{1}{12n})$ \\
+  \hline
+  1  & 1       & 0.922   & 0.999 \\
+  2  & 2       & 1.919   & 1.999 \\
+  5  & 120     & 118.02  & 119.99 \\
+  10 & 3628800 & 3598696 & 3628685 \\
+  \hline
+\end{tabular}
+\end{center}
+
+\subsection{Paradosso del compleanno}
+Consideriamo $n$ persone scelte in modo indipendente e uniforme su un anno di $N$ giorni (nell'esempio classico $N = 365$, ignorando anni bisestili e stagionalità). Sia $A$ l'evento ``almeno due persone condividono il compleanno''. È più immediato calcolare la probabilità dell'evento complementare $A^c$, ossia ``tutti i compleanni sono distinti'', applicando la formula di moltiplicazione per l'intersezione:
+\begin{equation}
+  P(A^c)
+  = \frac{N}{N}\cdot \frac{N-1}{N}\cdot \frac{N-2}{N}\cdots \frac{N-n+1}{N}
+  = \prod_{k=0}^{n-1}\!\left(1 - \frac{k}{N}\right)
+  = \frac{N!}{N^n (N-n)!}
+\end{equation}
+La probabilità che almeno due persone abbiano lo stesso compleanno è quindi
+\begin{equation}
+  P(A) = 1 - P(A^c) = 1 - \prod_{k=0}^{n-1}\!\left(1 - \frac{k}{N}\right)
+\end{equation}
+Per $n \ll N$, passando all'esponenziale del logaritmo e usando $\ln(1 - x) \simeq -x$ (oppure la disuguaglianza $\ln(1+x) \le x$), si ottiene la stima asintotica:
+\begin{equation}
+  P(A^c)
+  = \exp\!\left[\sum_{k=0}^{n-1} \ln\!\left(1 - \frac{k}{N}\right)\right]
+  \simeq \exp\!\left(-\sum_{k=0}^{n-1} \frac{k}{N}\right)
+  = \exp\!\left(-\frac{n(n-1)}{2N}\right)
+  \simeq \ee^{-n^2/(2N)}
+\end{equation}
+da cui
+\begin{equation}
+  P(A) \simeq 1 - \ee^{-n(n-1)/(2N)}
+\end{equation}
+Per $N = 365$ e $n = 23$ si ha $\frac{23\cdot 22}{2\cdot 365} \simeq 0.693$, quindi $P(A) \simeq 1 - \ee^{-0.693} \simeq 0.50$: già con $23$ persone la probabilità supera il $50\%$, e con $n = 57$ supera il $99\%$.
+
+\subsubsection{Collegamento con l'approssimazione di Stirling}
+Partendo dalla forma fattoriale esatta $P(A^c) = \frac{N!}{N^n (N-n)!}$ e sostituendo l'approssimazione di Stirling $m! \simeq \sqrt{2\pi m}\,m^m \ee^{-m}$ per $N$ e per $N-n$ (con $n \ll N$):
+\begin{align}
+  P(A^c)
+  &\simeq \frac{\sqrt{2\pi N}\,N^N \ee^{-N}}{N^n\,\sqrt{2\pi (N-n)}\,(N-n)^{N-n}\ee^{-(N-n)}} \nonumber\\
+  &= \left(1 - \frac{n}{N}\right)^{-(N-n+1/2)} \ee^{-n}
+\end{align}
+Prendendo il logaritmo e sviluppando $\ln(1 - n/N) = -\frac{n}{N} - \frac{n^2}{2N^2} + O(N^{-3})$:
+\begin{align}
+  \ln P(A^c)
+  &\simeq -n - \left(N - n + \frac{1}{2}\right)\left(\frac{n}{N} + \frac{n^2}{2N^2}\right) \nonumber\\
+  &= -\frac{n^2}{2N} + O\!\left(\frac{n^3}{N^2},\,\frac{n}{N}\right)
+\end{align}
+Esponenziando si ritrova $P(A) = 1 - P(A^c) \simeq 1 - \ee^{-n^2/(2N)}$.
+
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+  \begin{scope}
+    % Assi
+    \draw[->,thick] (0,0) -- (7.2,0) node[right] {$n$};
+    \draw[->,thick] (0,0) -- (0,4.6) node[above] {$P(A)$};
+
+    % Griglia leggera e tacche y
+    \foreach \y/\lab in {0/0, 2/0.5, 4/1.0}{
+      \draw[dashed,black!25] (0,\y) -- (6.8,\y);
+      \node[left,font=\small] at (0,\y) {\lab};
+    }
+
+    % Riferimento n = 23 (scala: x = 0.1 * n)
+    \draw[dotted,thick,red!70!black] (2.3,0) -- (2.3,2.01);
+    \fill[red!70!black] (2.3,2.01) circle (2pt);
+    \node[below,font=\footnotesize,red!70!black] at (2.3,-0.08) {$23$};
+
+    % Curva approssimata P(A) = 1 - exp(-n*(n-1)/(2*365))
+    \draw[thick,blue!75!black,samples=80,domain=0:6.8]
+      plot (\x, {4*(1 - exp(-(10*\x)*(10*\x - 1)/(2*365)))});
+
+    % Curva gaussiana semplificata P(A) = 1 - exp(-n^2/(2*365))
+    \draw[thick,dashed,teal!80!black,samples=80,domain=0:6.8]
+      plot (\x, {4*(1 - exp(-(10*\x)^2/(2*365)))});
+
+    % Tacche x
+    \foreach \n in {20,40,60}{
+      \draw (0.1*\n,0.07) -- (0.1*\n,-0.07) node[below,font=\footnotesize] {$\n$};
+    }
+
+    % Legenda
+    \node[anchor=west,font=\footnotesize,blue!75!black] at (3.6,1.15) {$1-\ee^{-n(n-1)/(2N)}$};
+    \node[anchor=west,font=\footnotesize,teal!80!black] at (3.6,0.65) {$1-\ee^{-n^2/(2N)}$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+% =========================================================================
+\section{Variabili aleatorie, distribuzioni e funzioni generatrici}
+% =========================================================================
+
+\subsection{Variabili aleatorie, distribuzioni e cumulative}
+Una \textbf{variabile aleatoria} (o casuale) \`e una funzione misurabile $X : \Omega \to \mathbb{F}$ (nel caso reale, $\mathbb{F} = \mathbb{R}$) che associa a ciascun esito elementare $\omega \in \Omega$ un valore numerico $x = X(\omega)$.
+
+\begin{itemize}
+  \item \textbf{Caso discreto.} Se $X$ assume valori in un insieme finito o numerabile $\{x_k\}$, la distribuzione di probabilit\`a \`e data da $p_k = P(X = x_k) \ge 0$ con $\sum_k p_k = 1$. In termini di distribuzioni generalizzate (delta di Dirac), la densit\`a si scrive come
+  \begin{equation}
+    p(x) = \sum_k p_k\,\delta(x - x_k)
+  \end{equation}
+  \item \textbf{Caso continuo.} Se $X$ prende valori in $\mathbb{R}$, la probabilit\`a che $X$ cada in un intervallo infinitesimo \`e $P(X \in [x, x+\dd x]) = p(x)\,\dd x$, con $p(x) \ge 0$ e $\int_{-\infty}^{+\infty} p(x)\,\dd x = 1$.
+\end{itemize}
+
+La \textbf{funzione di distribuzione cumulativa} (CDF) \`e definita da
+\begin{equation}
+  F(x) = P(X \le x) = \int_{-\infty}^{x} p(y)\,\dd y
+\end{equation}
+e soddisfa le propriet\`a:
+\begin{enumerate}
+  \item \textbf{Monotonia:} $F(x + \Delta x) \ge F(x)$ per $\Delta x \ge 0$;
+  \item \textbf{Condizioni al bordo:} $\lim_{x \to -\infty} F(x) = 0$ e $\lim_{x \to +\infty} F(x) = 1$;
+  \item \textbf{Relazione con la densit\`a:} nei punti di regolarit\`a, $p(x) = \frac{\dd F}{\dd x}$ (e nel senso delle distribuzioni anche per variabili discrete).
+\end{enumerate}
+
+\subsection{Valore di aspettazione, moda e mediana generalizzata}
+Il \textbf{valore di aspettazione} di una funzione $g(X)$ \`e
+\begin{equation}
+  \avg{g(X)} = \int_{-\infty}^{+\infty} g(x)\,p(x)\,\dd x
+\end{equation}
+che ingloba il caso discreto tramite $p(x) = \sum_k p_k\,\delta(x-x_k)$. La \textbf{moda} \`e un punto di massimo globale (o locale) di $p(x)$.
+
+Per una distribuzione regolare, la \textbf{mediana} $x_m$ soddisfa $\int_{-\infty}^{x_m} p(x)\,\dd x = \frac{1}{2}$, ma per distribuzioni discrete o con masse puntiformi (ad esempio $p(x) = p\,\delta(x-x_0) + (1-p)\delta(x-x_1)$) la condizione $F(x_m) = \tfrac{1}{2}$ pu\`o non avere soluzione unica o non esistere. Si introduce allora la \textbf{mediana generalizzata} come minimo globale della deviazione assoluta media:
+\begin{equation}
+  A(y) = \avg{|X - y|} = \int_{-\infty}^{+\infty} p(x)\,|x - y|\,\dd x, \qquad x_m = \arg\min_{y \in \mathbb{R}} A(y)
+\end{equation}
+Scrivendo $|x - y| = (x - y)\Theta(x - y) + (y - x)\Theta(y - x)$ (con $\Theta$ funzione gradino di Heaviside) e derivando rispetto a $y$:
+\begin{align}
+  \frac{\dd A}{\dd y}
+  &= \int_{-\infty}^{+\infty} p(x)\bigl[\Theta(y - x) - \Theta(x - y)\bigr]\,\dd x \nonumber\\
+  &= \int_{-\infty}^{y} p(x)\,\dd x - \int_{y}^{+\infty} p(x)\,\dd x
+   = 2F(y) - 1
+\end{align}
+La derivata seconda \`e $\frac{\dd^2 A}{\dd y^2} = 2p(y) \ge 0$, quindi $A(y)$ \`e convessa e la condizione di stazionariet\`a $\frac{\dd A}{\dd y}(x_m) = 0$ restituisce $F(x_m) = \frac{1}{2}$ nei casi regolari. Analogamente, minimizzando $\avg{|X - y|^2}$ si ottiene la media $\mu = \avg{X}$.
+
+Allo stesso modo in cui la mediana generalizzata minimizza il momento assoluto del primo ordine $A_1(y) = \avg{|X - y|}$, si pu\`o definire la famiglia di funzionali di ordine $k \ge 1$:
+\begin{equation}
+  A_k(y) = \avg{|X - y|^k} = \int_{-\infty}^{+\infty} p(x)\,|x - y|^k\,\dd x
+\end{equation}
+Scrivendo $|x - y|^k = (y - x)^k\,\Theta(y - x) + (x - y)^k\,\Theta(x - y)$ (dove $\Theta$ \`e la funzione gradino di Heaviside) e derivando rispetto a $y$ sotto il segno di integrale (i termini contenenti $\delta(y-x)$ si annullano poich\'e moltiplicati per $(y-x)^{k-1}$ con $k \ge 1$):
+\begin{align}
+  \frac{\dd A_k}{\dd y}
+  &= k \int_{-\infty}^{+\infty} p(x)\Bigl[\Theta(y - x)(y - x)^{k-1} - \Theta(x - y)(x - y)^{k-1}\Bigr]\,\dd x
+\end{align}
+
+\paragraph{Verifica per $k = 2$ (esercizio lasciato dal docente).}
+Per $k = 2$ si ha $A_2(y) = \avg{(X - y)^2}$ e la derivata prima diventa:
+\begin{align}
+  \frac{\dd A_2}{\dd y}
+  &= 2 \int_{-\infty}^{+\infty} p(x)\Bigl[\Theta(y - x)(y - x) - \Theta(x - y)(x - y)\Bigr]\,\dd x \nonumber\\
+  &= 2 \int_{-\infty}^{+\infty} p(x)\,(y - x)\,\dd x
+   = 2\bigl(y - \avg{X}\bigr)
+\end{align}
+Imponendo la condizione di stazionariet\`a $\frac{\dd A_2}{\dd y}(y^*) = 0$ si ottiene immediatamente
+\begin{equation}
+  y^* = \avg{X} = \mu
+\end{equation}
+Inoltre, la derivata seconda \`e
+\begin{equation}
+  \frac{\dd^2 A_2}{\dd y^2} = 2 \int_{-\infty}^{+\infty} p(x)\,\dd x = 2 > 0
+\end{equation}
+quindi $A_2(y)$ \`e strettamente convessa e $y^* = \mu$ \`e il minimo globale unico: la media classica coincide con il punto che minimizza l'errore quadratico medio.
+
+\subsection{Momenti, momenti centrali, skewness e kurtosis}
+\begin{itemize}
+  \item \textbf{Momenti (rispetto all'origine):}
+  \begin{equation}
+    m_n = \avg{X^n} = \int_{-\infty}^{+\infty} x^n\,p(x)\,\dd x, \qquad m_0 = 1, \quad m_1 = \mu = \avg{X}
+  \end{equation}
+  \item \textbf{Momenti centrali:}
+  \begin{equation}
+    \mu_n = \avg{(X - \mu)^n} = \int_{-\infty}^{+\infty} (x - \mu)^n\,p(x)\,\dd x
+  \end{equation}
+  In particolare $\mu_1 = 0$ e $\mu_2 = \sigma^2 = \avg{X^2} - \avg{X}^2 = m_2 - m_1^2$. Per una distribuzione concentrata in un punto, $p(x) = \delta(x - x_0)$, si ha $\mu = x_0$ e $\sigma^2 = 0$.
+  \item \textbf{Skewness (asimmetria/torsione):}
+  \begin{equation}
+    S = \frac{\mu_3}{\sigma^3} = \frac{\avg{(X - \mu)^3}}{\sigma^3}
+  \end{equation}
+  vale $S = 0$ per distribuzioni simmetriche rispetto a $\mu$.
+  \item \textbf{Kurtosis (rigonfiamento):}
+  \begin{equation}
+    K = \frac{\mu_4}{\sigma^4} = \frac{\avg{(X - \mu)^4}}{\sigma^4}
+  \end{equation}
+\end{itemize}
+
+\subsection{Funzione generatrice dei momenti, funzione caratteristica e cumulanti}
+\begin{itemize}
+  \item \textbf{Funzione generatrice dei momenti (MGF):}
+  \begin{equation}
+    \tilde{P}(t) = \avg{\ee^{tX}} = \int_{-\infty}^{+\infty} p(x)\,\ee^{tx}\,\dd x = \sum_{n=0}^{\infty} \frac{m_n}{n!}\,t^n
+    \implies m_n = \left.\frac{\dd^n \tilde{P}}{\dd t^n}\right|_{t=0}
+  \end{equation}
+  \item \textbf{Funzione caratteristica:}
+  \begin{equation}
+    \hat{P}(q) = \avg{\ee^{\ii q X}} = \int_{-\infty}^{+\infty} p(x)\,\ee^{\ii q x}\,\dd x, \qquad |\hat{P}(q)| \le 1, \quad \hat{P}(0) = 1
+  \end{equation}
+  che esiste sempre anche quando i momenti divergono; i momenti (se esistenti) seguono da $m_n = (-\ii)^n \left.\frac{\dd^n \hat{P}}{\dd q^n}\right|_{q=0}$.
+  \item \textbf{Funzione generatrice dei cumulanti (CGF):}
+  \begin{equation}
+    \tilde{C}(t) = \ln \tilde{P}(t) = \ln\avg{\ee^{tX}} = \sum_{n=1}^{\infty} \frac{\kappa_n}{n!}\,t^n
+    \implies \kappa_n = \left.\frac{\dd^n \tilde{C}}{\dd t^n}\right|_{t=0}
+  \end{equation}
+\end{itemize}
+
+\subsection{Confronto tra momenti, momenti centrali e cumulanti}
+Sviluppando $\ln\bigl(1 + \sum_{n\ge 1} \frac{m_n}{n!}t^n\bigr)$ e confrontando i coefficienti delle potenze di $t$ si ottengono le relazioni esplicite tra cumulanti $\kappa_n$, momenti $m_n$ e momenti centrali $\mu_n$:
+\begin{align}
+  \kappa_1 &= m_1 = \mu \\
+  \kappa_2 &= m_2 - m_1^2 = \mu_2 = \sigma^2 \\
+  \kappa_3 &= m_3 - 3 m_2 m_1 + 2 m_1^3 = \mu_3 \\
+  \kappa_4 &= m_4 - 4 m_1 m_3 - 3 m_2^2 + 12 m_1^2 m_2 - 6 m_1^4 = \mu_4 - 3\mu_2^2
+\end{align}
+
+\begin{center}
+\begin{tabular}{llll}
+  \hline
+  Ordine $n$ & Momento $m_n$ & Momento centrale $\mu_n$ & Cumulante $\kappa_n$ \\
+  \hline
+  1 & $\mu$ & $0$ & $\mu$ \\
+  2 & $\mu^2 + \sigma^2$ & $\sigma^2$ & $\sigma^2$ \\
+  3 & $\mu^3 + 3\mu\sigma^2 + \mu_3$ & $\mu_3$ & $\mu_3$ \\
+  4 & $\mu^4 + 6\mu^2\sigma^2 + 4\mu\mu_3 + \mu_4$ & $\mu_4$ & $\mu_4 - 3\mu_2^2$ \\
+  \hline
+\end{tabular}
+\end{center}
+
+Per una distribuzione gaussiana $\mathcal{N}(\mu,\sigma^2)$ si ha $\tilde{C}(t) = \mu t + \tfrac{1}{2}\sigma^2 t^2$, quindi $\kappa_1 = \mu$, $\kappa_2 = \sigma^2$ e $\kappa_n = 0$ per ogni $n \ge 3$ (in particolare $\mu_4 = 3\sigma^4$, sicch\'e l'eccesso di curtosi $\kappa_4/\sigma^4 = K - 3$ misura la deviazione dalla gaussianit\`a).
+
+% =========================================================================
+\section{Distribuzioni notevoli e limiti asintotici}
+% =========================================================================
+
+\subsection{Variabile aleatoria di Bernoulli}
+Una variabile aleatoria di Bernoulli $X \in \{0,1\}$ descrive l'esito di una singola prova con probabilit\`a di successo $p = P(X = 1)$ e di insuccesso $q = 1 - p = P(X = 0)$ (con $p \in [0,1]$). In termini di distribuzioni generalizzate:
+\begin{equation}
+  p(x) = p\,\delta(x - 1) + (1 - p)\,\delta(x)
+\end{equation}
+La funzione generatrice dei momenti (MGF) \`e
+\begin{equation}
+  \tilde{P}(t) = \avg{\ee^{tX}} = p\,\ee^{t} + (1 - p)
+\end{equation}
+Derivando $n$ volte rispetto a $t$ e valutando in $t = 0$ si ottengono tutti i momenti rispetto all'origine:
+\begin{equation}
+  m_n = \avg{X^n} = \left.\frac{\dd^n \tilde{P}}{\dd t^n}\right|_{t=0} = p \qquad (n \ge 1), \qquad m_0 = 1
+\end{equation}
+In particolare, media e varianza sono
+\begin{equation}
+  \mu = m_1 = p, \qquad \sigma^2 = m_2 - m_1^2 = p - p^2 = p(1-p) = pq
+\end{equation}
+
+\subsection{Distribuzione uniforme}
+Una variabile aleatoria continua uniforme su $[a,b]$ (con $a < b$) ha densit\`a costante sul supporto e nulla altrove:
+\begin{equation}
+  p(x) = \begin{cases} \dfrac{1}{b-a}, & x \in [a,b], \\[4pt] 0, & x \notin [a,b], \end{cases}
+\end{equation}
+dove la costante di normalizzazione segue da $\int_a^b \frac{\dd x}{b-a} = 1$. La MGF \`e
+\begin{equation}
+  \tilde{P}(t) = \frac{1}{b-a}\int_a^b \ee^{tx}\,\dd x = \frac{\ee^{tb} - \ee^{ta}}{t(b-a)} \qquad (t \neq 0), \qquad \tilde{P}(0) = 1
+\end{equation}
+Sviluppando in serie di potenze di $t$, i momenti sono
+\begin{equation}
+  m_n = \frac{b^{n+1} - a^{n+1}}{(n+1)(b-a)}
+\end{equation}
+In particolare, $\mu = \frac{a+b}{2}$ e $\sigma^2 = \frac{(b-a)^2}{12}$.
+
+\subsection{Distribuzione esponenziale}
+Una variabile aleatoria esponenziale con scala $\lambda > 0$ (talvolta indicata con tasso $\alpha = 1/\lambda$) ha densit\`a
+\begin{equation}
+  p(x) = \frac{1}{\lambda}\,\ee^{-x/\lambda}\,\Theta(x)
+\end{equation}
+La MGF \`e
+\begin{equation}
+  \tilde{P}(t) = \frac{1}{\lambda}\int_0^{+\infty} \ee^{-(1/\lambda - t)x}\,\dd x = \frac{1}{1 - \lambda t}, \qquad t < \frac{1}{\lambda}
+\end{equation}
+Sebbene $\tilde{P}(t)$ diverga per $t \to 1/\lambda^-$, \`e regolare in $t = 0$:
+\begin{equation}
+  m_1 = \left.\frac{\dd \tilde{P}}{\dd t}\right|_{t=0} = \lambda, \qquad m_2 = \left.\frac{\dd^2 \tilde{P}}{\dd t^2}\right|_{t=0} = 2\lambda^2 \implies \sigma^2 = 2\lambda^2 - \lambda^2 = \lambda^2
+\end{equation}
+La cumulativa \`e $F(x) = \bigl(1 - \ee^{-x/\lambda}\bigr)\Theta(x)$, da cui la mediana $F(x_m) = \frac{1}{2}$ vale $x_m = \lambda \ln 2$.
+
+\subsection{Distribuzione binomiale}
+Sia $K = \sum_{i=1}^{n} X_i$ il numero di successi in $n$ prove di Bernoulli indipendenti e identicamente distribuite con probabilit\`a di successo $p$ (e $q = 1-p$). La distribuzione di probabilit\`a \`e
+\begin{equation}
+  P(K = k) = \binom{n}{k} p^k (1-p)^{n-k}, \qquad k = 0, 1, \dots, n
+\end{equation}
+La MGF si ottiene per indipendenza come prodotto delle MGF di Bernoulli:
+\begin{equation}
+  \tilde{P}(t) = \avg{\ee^{tK}} = \sum_{k=0}^{n} \binom{n}{k} (p\,\ee^t)^k (1-p)^{n-k} = \bigl[p\,\ee^t + (1-p)\bigr]^n
+\end{equation}
+che \`e correttamente normalizzata ($\tilde{P}(0) = 1$). Derivando in $t = 0$:
+\begin{align}
+  m_1 &= \left.\frac{\dd \tilde{P}}{\dd t}\right|_{t=0} = n\,p \\
+  m_2 &= \left.\frac{\dd^2 \tilde{P}}{\dd t^2}\right|_{t=0} = n(n-1)p^2 + np = n^2 p^2 + np(1-p)
+\end{align}
+e quindi
+\begin{equation}
+  \mu = np, \qquad \sigma^2 = m_2 - m_1^2 = np(1-p)
+\end{equation}
+
+\subsubsection{Moda della distribuzione binomiale}
+Per individuare il massimo di $P(K=k)$ studiamo il rapporto tra termini consecutivi ($1 \le k \le n$):
+\begin{equation}
+  \frac{P(K=k)}{P(K=k-1)}
+  = \frac{\dfrac{n!}{k!(n-k)!}\,p^k(1-p)^{n-k}}{\dfrac{n!}{(k-1)!(n-k+1)!}\,p^{k-1}(1-p)^{n-k+1}}
+  = \frac{n - k + 1}{k}\,\frac{p}{1 - p}
+\end{equation}
+La probabilit\`a cresce da $k-1$ a $k$ se e solo se
+\begin{equation}
+  \frac{P(K=k)}{P(K=k-1)} > 1 \iff (n - k + 1)p > k(1 - p) \iff k < (n + 1)p
+\end{equation}
+Pertanto la distribuzione binomiale \`e unimodale (o bimodale se $(n+1)p$ \`e intero):
+\begin{itemize}
+  \item se $(n+1)p$ non \`e intero, la moda unica \`e $k_{\max} = \lfloor (n+1)p \rfloor$;
+  \item se $(n+1)p = m \in \mathbb{Z}$, sono massimi sia $k = m - 1$ sia $k = m$ (con $P(K=m) = P(K=m-1)$).
+\end{itemize}
+
+\subsection{Limite di Poisson}
+Nel regime $n \to \infty$ e $p \to 0$ con prodotto medio $\lambda = np$ mantenuto costante e finito, si ha $1 - p = 1 - \lambda/n$ e
+\begin{equation}
+  P(K = k)
+  = \binom{n}{k}\!\left(\frac{\lambda}{n}\right)^k\!\left(1 - \frac{\lambda}{n}\right)^{n-k}
+  = \frac{\lambda^k}{k!}\,\frac{n(n-1)\cdots(n-k+1)}{n^k}\left(1 - \frac{\lambda}{n}\right)^{n-k}
+\end{equation}
+Poich\'e $\prod_{j=0}^{k-1}(1 - j/n) \to 1$ e $(1 - \lambda/n)^{n-k} \to \ee^{-\lambda}$, si ottiene la \textbf{distribuzione di Poisson}:
+\begin{equation}
+  P(K = k) \longrightarrow \frac{\lambda^k}{k!}\,\ee^{-\lambda}, \qquad k = 0, 1, 2, \dots
+\end{equation}
+Essa \`e normalizzata ($\sum_{k=0}^{\infty} \frac{\lambda^k}{k!}\ee^{-\lambda} = \ee^{-\lambda}\ee^{\lambda} = 1$) e ha momenti fattoriali immediati:
+\begin{equation}
+  \avg{K} = \lambda, \qquad \avg{K(K-1)} = \lambda^2 \implies \avg{K^2} = \lambda^2 + \lambda, \qquad \sigma^2 = \lambda
+\end{equation}
+
+\subsection{La distribuzione Gaussiana}
+Una variabile aleatoria continua $X \sim \mathcal{N}(\mu, \sigma^2)$ ha densit\`a
+\begin{equation}
+  p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\,\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+\end{equation}
+Posto $Z = (X - \mu)/\sigma \sim \mathcal{N}(0,1)$ (cos\`i che $X = \mu + \sigma Z$), la MGF di $Z$ si calcola completando il quadrato:
+\begin{equation}
+  \tilde{P}_Z(t) = \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{+\infty} \ee^{-z^2/2 + tz}\,\dd z
+  = \ee^{t^2/2}\,\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{+\infty} \ee^{-(z-t)^2/2}\,\dd z
+  = \ee^{t^2/2}
+\end{equation}
+e quindi per $X$ si ha
+\begin{equation}
+  \tilde{P}_X(t) = \ee^{\mu t}\,\tilde{P}_Z(\sigma t) = \exp\!\left(\mu t + \frac{1}{2}\sigma^2 t^2\right)
+\end{equation}
+La funzione generatrice dei cumulanti \`e dunque quadratica:
+\begin{equation}
+  \tilde{C}_X(t) = \ln \tilde{P}_X(t) = \mu t + \frac{1}{2}\sigma^2 t^2
+\end{equation}
+da cui $\kappa_1 = \mu$, $\kappa_2 = \sigma^2$ e $\kappa_n = 0$ per ogni $n \ge 3$ (in particolare $S = 0$ e $K = 3$, cio\`e eccesso di curtosi nullo).
+
+\subsection{Distribuzioni a decrescita lenta (code larghe) e Pareto}
+Le \textbf{distribuzioni a decrescita lenta} (o a code larghe) non decadono esponenzialmente a zero all'infinito e compaiono frequentemente nei fenomeni critici e nelle transizioni di fase. Un esempio canonico \`e la \textbf{distribuzione di Pareto} (usata, tra l'altro, per modellare la distribuzione dei redditi):
+\begin{equation}
+  p(x) = \frac{\alpha}{x_m}\left(\frac{x_m}{x}\right)^{\alpha+1}\Theta(x - x_m)
+  \sim \frac{1}{x^{\alpha+1}}, \qquad \alpha > 0,\; x_m > 0
+\end{equation}
+Verifichiamo la normalizzazione tramite il cambio di variabile $y = x_m/x$ ($\dd y = -\frac{x_m}{x^2}\,\dd x$):
+\begin{equation}
+  \int_{-\infty}^{+\infty} p(x)\,\dd x
+  = \alpha \int_{0}^{1} y^{\alpha-1}\,\dd y
+  = \left. y^{\alpha} \right|_{0}^{1} = 1
+\end{equation}
+I momenti rispetto all'origine sono
+\begin{equation}
+  m_n = \avg{X^n} = \int_{x_m}^{+\infty} x^n\,p(x)\,\dd x
+  = \alpha x_m^n \int_{0}^{1} y^{\alpha - n - 1}\,\dd y
+  = \frac{\alpha\,x_m^n}{\alpha - n}, \qquad \text{per } \alpha > n
+\end{equation}
+e divergono per $\alpha \le n$ (in particolare, per $\alpha \le 1$ non esiste nemmeno la media). Inoltre, la funzione generatrice dei momenti $\tilde{P}(t) = \avg{\ee^{tX}}$ diverge per ogni $t > 0$ a causa della coda a legge di potenza.
+
+\subsection{Distribuzione di Cauchy--Lorentz}
+La \textbf{distribuzione di Cauchy--Lorentz} (con parametro di scala/larghezza $\gamma > 0$ e centro $x_0 \in \mathbb{R}$) ha densit\`a
+\begin{equation}
+  p(x) = \frac{\gamma}{\pi}\,\frac{1}{\gamma^2 + (x - x_0)^2}
+  \underset{|x|\gg\gamma}{\sim} \frac{\gamma}{\pi\,x^2}
+\end{equation}
+Posto $z = \frac{x - x_0}{\gamma}$, si verifica la normalizzazione:
+\begin{equation}
+  \int_{-\infty}^{+\infty} p(x)\,\dd x
+  = \frac{1}{\pi}\int_{-\infty}^{+\infty} \frac{\dd z}{1 + z^2}
+  = \frac{1}{\pi}\bigl[\arctan z\bigr]_{-\infty}^{+\infty} = 1
+\end{equation}
+A differenza della Gaussiana, le code quadratiche fanno s\`i che $\avg{|X|} = +\infty$: il valore atteso non \`e ben definito (nel caso $x_0 = 0$, l'integrale simmetrico $\frac{\gamma}{\pi}\int_{-a}^{b} \frac{z\,\dd z}{1+z^2} = \frac{\gamma}{2\pi}\ln\frac{1+b^2}{1+a^2}$ non converge indipendentemente ai limiti $a,b \to \infty$) e anche il secondo momento (la varianza) diverge.
+
+\subsection{Limite gaussiano della distribuzione binomiale (De Moivre--Laplace)}
+Per $n$ grande e $p$ fisso (non troppo vicino a $0$ o $1$), la binomiale $K \sim B(n,p)$ centrata e scalata tramite $Z_n = \frac{K - np}{\sqrt{npq}}$ converge in distribuzione verso $\mathcal{N}(0,1)$ (teorema di De Moivre--Laplace, caso particolare del TLC):
+\begin{equation}
+  P(K = k) \simeq \frac{1}{\sqrt{2\pi npq}}\,\exp\!\left(-\frac{(k - np)^2}{2npq}\right)
+\end{equation}
+Nel caso simmetrico $p = q = \frac{1}{2}$ con $2m$ prove e $A_k = P(K = m + k)$ rispetto ad $A_0 = P(K = m)$, per $k \ll m$ si ha
+\begin{equation}
+  \frac{A_k}{A_0}
+  = \frac{m(m-1)\cdots(m-k+1)}{(m+k)(m+k-1)\cdots(m+1)}
+  = \prod_{j=1}^{k} \frac{1 - j/m}{1 + j/m}
+  \simeq \exp\!\left(-\frac{k^2}{m}\right)
+\end{equation}
+e dalla normalizzazione continua $\sum_k A_k \simeq A_0 \int_{-\infty}^{+\infty} \ee^{-k^2/m}\,\dd k = A_0 \sqrt{\pi m} = 1$ segue $A_0 \simeq \frac{1}{\sqrt{\pi m}}$, coerente con $\sigma^2 = m/2$.
+
+\subsubsection{Dimostrazione generale con l'approssimazione di Stirling}
+Consideriamo una variabile binomiale $X \sim B(n,p)$ con $q = 1 - p$, media $\mu = np$ e varianza $\sigma^2 = npq$:
+\begin{equation}
+  P(X = x) = \binom{n}{x} p^x q^{n-x} = \frac{n!}{x!(n-x)!}\,p^x q^{n-x}
+\end{equation}
+Applicando l'approssimazione di Stirling $m! \simeq \sqrt{2\pi m}\,m^m \ee^{-m}$ a $n!$, $x!$ e $(n-x)!$:
+\begin{equation}
+  \binom{n}{x}
+  \simeq \frac{\sqrt{2\pi n}\,n^n \ee^{-n}}{\sqrt{2\pi x}\,x^x \ee^{-x}\,\sqrt{2\pi(n-x)}\,(n-x)^{n-x}\ee^{-(n-x)}}
+  = \sqrt{\frac{n}{2\pi x(n-x)}}\,\frac{n^n}{x^x (n-x)^{n-x}}
+\end{equation}
+Poich\'e $n^n = n^x n^{n-x}$, moltiplicando per $p^x q^{n-x}$ otteniamo
+\begin{equation}
+  P(X = x)
+  \simeq \sqrt{\frac{n}{2\pi x(n-x)}}
+  \left(\frac{np}{x}\right)^x
+  \left(\frac{nq}{n-x}\right)^{n-x}
+\end{equation}
+Introduciamo lo scarto dalla media $s = x - np$, cos\`i che $x = np + s$ e $n - x = nq - s$. Passando all'esponenziale del logaritmo per i due fattori:
+\begin{align}
+  \ln\!\left[\left(\frac{np}{x}\right)^x \left(\frac{nq}{n-x}\right)^{n-x}\right]
+  &= -x\ln\!\left(1 + \frac{s}{np}\right) - (n - x)\ln\!\left(1 - \frac{s}{nq}\right)
+\end{align}
+Sviluppando $\ln(1 + w) = w - \frac{w^2}{2} + O(w^3)$ per $|s| \ll np, nq$:
+\begin{align}
+  \ln\!\left[\left(\frac{np}{x}\right)^x \left(\frac{nq}{n-x}\right)^{n-x}\right]
+  &\simeq -(np + s)\!\left(\frac{s}{np} - \frac{s^2}{2n^2 p^2}\right)
+          -(nq - s)\!\left(-\frac{s}{nq} - \frac{s^2}{2n^2 q^2}\right) \nonumber\\
+  &= -\frac{s^2}{2npq} + O\!\left(\frac{s^3}{n^2}\right)
+\end{align}
+Per il pre-fattore, nel regime in cui $s/n \to 0$ (e $n$ grande), si ha $x(n-x) = npq\bigl(1 + \frac{s}{np}\bigr)\bigl(1 - \frac{s}{nq}\bigr) \simeq npq$, quindi
+\begin{equation}
+  \sqrt{\frac{n}{2\pi x(n-x)}} \simeq \frac{1}{\sqrt{2\pi npq}}
+\end{equation}
+Combinando i due contributi si ottiene la forma gaussiana del teorema di De Moivre--Laplace:
+\begin{equation}
+  P(X = x) \simeq \frac{1}{\sqrt{2\pi npq}}\,\exp\!\left(-\frac{(x - np)^2}{2npq}\right)
+\end{equation}
+
+% =========================================================================
+\section{Variabili aleatorie multivariate e Gaussiana multivariata}
+% =========================================================================
+
+\subsection{Variabili aleatorie multivariate e distribuzioni marginali}
+Un vettore aleatorio (o variabile aleatoria multivariata) $\underline{X} = (X_1, X_2, \dots, X_n)$ prende valori in uno spazio prodotto $\Omega = \Omega_1 \times \Omega_2 \times \dots \times \Omega_n$ (nel caso reale, $\mathbb{R}^n$). La densit\`a di probabilit\`a congiunta $p(x_1, \dots, x_n)$ soddisfa la condizione di normalizzazione
+\begin{equation}
+  \int \dd x_1 \cdots \dd x_n \, p(x_1, \dots, x_n) = 1, \qquad p(x_1, \dots, x_n) \ge 0
+\end{equation}
+e definisce la probabilit\`a su un elemento di volume tramite $P(\underline{X} \in \prod_{i=1}^n [x_i, x_i + \dd x_i]) = p(x_1, \dots, x_n)\,\dd x_1 \cdots \dd x_n$.
+
+Integrando la densit\`a congiunta rispetto a un sottoinsieme di variabili si ottengono le \textbf{distribuzioni marginali}; ad esempio, la marginale di $X_1$ \`e
+\begin{equation}
+  p_{X_1}(x_1) = \int \dd x_2 \cdots \dd x_n \, p(x_1, x_2, \dots, x_n)
+\end{equation}
+e, nel caso bivariato, $p_{X_1}(x_1) = \int \dd x_2 \, p(x_1, x_2)$.
+
+\subsection{Probabilit\`a condizionata, formula di Bayes e formula di moltiplicazione}
+Per due variabili (o eventi) con $p_{X_2}(x_2) > 0$, la \textbf{densit\`a condizionata} di $X_1$ dato $X_2 = x_2$ \`e
+\begin{equation}
+  p(x_1 \mid x_2) = \frac{p(x_1, x_2)}{p_{X_2}(x_2)}, \qquad \int_{-\infty}^{+\infty} p(x_1 \mid x_2)\,\dd x_1 = 1
+\end{equation}
+Dalla simmetria della congiunta $p(x_1, x_2) = p(x_1 \mid x_2)\,p_{X_2}(x_2) = p(x_2 \mid x_1)\,p_{X_1}(x_1)$ segue la \textbf{formula di Bayes}:
+\begin{equation}
+  p(x_1 \mid x_2) = \frac{p(x_2 \mid x_1)\,p_{X_1}(x_1)}{p_{X_2}(x_2)}
+\end{equation}
+Iterando la definizione di probabilit\`a condizionata si ottiene la \textbf{formula di moltiplicazione} (regola della catena):
+\begin{equation}
+  p(x_1, x_2, \dots, x_n) = p(x_1)\,p(x_2 \mid x_1)\,p(x_3 \mid x_1, x_2)\cdots p(x_n \mid x_1, \dots, x_{n-1})
+\end{equation}
+
+\subsection{Variabili multivariate indipendenti e identicamente distribuite (i.i.d.)}
+Le variabili $X_1, \dots, X_n$ sono \textbf{indipendenti} se la densit\`a congiunta fattorizza nel prodotto delle marginali:
+\begin{equation}
+  p(x_1, x_2, \dots, x_n) = \prod_{i=1}^{n} p_i(x_i)
+\end{equation}
+Se inoltre tutte condividono la stessa distribuzione marginale $p_i = p$, si dicono \textbf{indipendenti e identicamente distribuite} (i.i.d.), e
+\begin{equation}
+  p(x_1, x_2, \dots, x_n) = \prod_{i=1}^{n} p(x_i)
+\end{equation}
+
+\subsection{Gaussiana multivariata}
+Una \textbf{distribuzione gaussiana multivariata} per $\underline{x} = (x_1, \dots, x_n) \in \mathbb{R}^n$, con vettore medio $\underline{\mu}$ e matrice di precisione $A$ ($n \times n$, reale, simmetrica e definita positiva), ha densit\`a
+\begin{equation}
+  p(\underline{x} \mid A) = \sqrt{\frac{\det A}{(2\pi)^n}}\,\exp\!\left[-\frac{1}{2}(\underline{x} - \underline{\mu})^T A (\underline{x} - \underline{\mu})\right]
+\end{equation}
+
+\subsubsection{Normalizzazione}
+Senza perdita di generalit\`a poniamo $\underline{\mu} = \underline{0}$ e consideriamo l'integrale
+\begin{equation}
+  J(A) = \int_{\mathbb{R}^n} \dd\underline{x}\,\exp\!\left(-\frac{1}{2}\underline{x}^T A \underline{x}\right)
+\end{equation}
+Poich\'e $A$ \`e reale, simmetrica e definita positiva, esiste una matrice ortogonale $O$ ($\det O = 1$, $O^T O = I$) che la diagonalizza: $O A O^T = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ con $\lambda_i > 0$ e $\det A = \prod_{i=1}^{n} \lambda_i$. Con il cambio di coordinate $\underline{y} = O\underline{x}$ (Jacobiano unitario) si ha $\underline{x}^T A \underline{x} = \sum_{i=1}^{n} \lambda_i y_i^2$, quindi
+\begin{equation}
+  J(A) = \prod_{i=1}^{n} \int_{-\infty}^{+\infty} \dd y_i\,\exp\!\left(-\frac{1}{2}\lambda_i y_i^2\right)
+       = \prod_{i=1}^{n} \sqrt{\frac{2\pi}{\lambda_i}}
+       = \frac{(2\pi)^{n/2}}{\sqrt{\det A}}
+\end{equation}
+Ci\`o conferma che $p(\underline{x} \mid A)$ \`e correttamente normalizzata.
+
+\subsubsection{Calcolo dei momenti tramite la funzione generatrice}
+Per $\underline{\mu} = \underline{0}$, la funzione generatrice dei momenti (MGF) multivariata \`e
+\begin{equation}
+  I(A, \underline{b}) = \avg{\ee^{\underline{b}\cdot\underline{x}}}
+  = \int_{\mathbb{R}^n} \dd\underline{x}\,p(\underline{x}\mid A)\,\ee^{\underline{b}\cdot\underline{x}}
+  = \exp\!\left(\frac{1}{2}\underline{b}^T C \underline{b}\right)
+\end{equation}
+dove $C = A^{-1}$ \`e anch'essa simmetrica ($C_{ij} = C_{ji}$). Ogni derivata rispetto a $b_i$ fa scendere un fattore $x_i$, per cui in $\underline{b} = \underline{0}$:
+\begin{equation}
+  \avg{x_{i_1}\cdots x_{i_m}} = \left.\frac{\partial^m I(A,\underline{b})}{\partial b_{i_1}\cdots\partial b_{i_m}}\right|_{\underline{b}=\underline{0}}
+\end{equation}
+Definiamo $v_i(\underline{b}) \equiv \sum_k C_{ik} b_k$, che \`e lineare in $\underline{b}$ (quindi $v_i(\underline{0}) = 0$) e soddisfa le due regole fondamentali:
+\begin{equation}
+  \frac{\partial}{\partial b_i}\exp\!\left(\frac{1}{2}\sum_{k,l} b_k C_{kl} b_l\right) = v_i\,\exp\!\left(\frac{1}{2}\sum_{k,l} b_k C_{kl} b_l\right), \qquad
+  \frac{\partial v_i}{\partial b_j} = C_{ij}
+\end{equation}
+
+\begin{itemize}
+  \item \textbf{Primo momento:}
+  \begin{equation}
+    \avg{x_i} = \left. v_i\,\ee^{\frac{1}{2}\underline{b}^T C \underline{b}} \right|_{\underline{b}=\underline{0}} = 0
+  \end{equation}
+  \item \textbf{Secondo momento (matrice di covarianza):}
+  \begin{equation}
+    \frac{\partial^2}{\partial b_i \partial b_j}\ee^{\frac{1}{2}\underline{b}^T C \underline{b}} = \bigl(C_{ij} + v_i v_j\bigr)\ee^{\frac{1}{2}\underline{b}^T C \underline{b}}
+    \implies \avg{x_i x_j} = C_{ij} = (A^{-1})_{ij}
+  \end{equation}
+  \item \textbf{Terzo momento:} derivando ancora rispetto a $b_k$, ogni termine contiene almeno un fattore $v$, dunque
+  \begin{equation}
+    \avg{x_i x_j x_k} = 0
+  \end{equation}
+  \item \textbf{Quarto momento (teorema di Wick / Isserlis):} derivando rispetto a $b_l$ e ponendo $\underline{b} = \underline{0}$ sopravvivono solo i termini senza fattori $v$:
+  \begin{align}
+    \avg{x_i x_j x_k x_l}
+    &= C_{ij}C_{kl} + C_{ik}C_{jl} + C_{il}C_{jk} \nonumber\\
+    &= \avg{x_i x_j}\avg{x_k x_l} + \avg{x_i x_k}\avg{x_j x_l} + \avg{x_i x_l}\avg{x_j x_k}
+  \end{align}
+\end{itemize}
+In particolare, per $n = 1$ con $A = 1/\sigma^2$ e $C = \sigma^2$, ponendo $i = j = k = l$ si ritrova $\avg{x^4} = 3\sigma^4$.
+\end{document}
