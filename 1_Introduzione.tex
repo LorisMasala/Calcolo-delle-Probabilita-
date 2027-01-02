@@ -431,13 +431,13 @@ Consideriamo l'integrale
 \begin{equation}
   I(\lambda) = \int_a^b \ee^{\lambda f(x)}\,\dd x
 \end{equation}
-dove $f \in C^\infty$ ammette un unico massimo interno $x_0 \in (a,b)$ con $f_0'' \equiv f''(x_0) < 0$ (in fisica statistica $\lambda$ gioca il ruolo del numero di particelle o dell'inverso della temperatura).
+dove $\lambda > 0$ e $f \in C^\infty$ ammette un unico massimo interno $x_0 \in (a,b)$ con $f_0'' \equiv f''(x_0) < 0$ (in fisica statistica $\lambda$ gioca il ruolo del numero di particelle o dell'inverso della temperatura).
 
 \subsubsection{Scala dominante e sviluppo di Taylor}
-Lontano da $x_0$ si ha $f(x) < f_0$, per cui il contributo di $\ee^{\lambda f(x)}$ è soppresso esponenzialmente rispetto a $\ee^{\lambda f_0}$. Sviluppando $f(x)$ in serie di Taylor intorno a $x_0$:
+Lontano da $x_0$ si ha $f(x) < f_0$, per cui il contributo di $\ee^{\lambda f(x)}$ \`e soppresso esponenzialmente rispetto a $\ee^{\lambda f_0}$. Sviluppando $f(x)$ in serie di Taylor intorno a $x_0$:
 \begin{equation}
   f(x)
-  = f_0 - \frac{1}{2}|f_0''|(x-x_0)^2 + \frac{f_0'''}{3!}(x-x_0)^3 + \frac{f_0^{(4)}}{4!}(x-x_0)^4 + O\!\left((x-x_0)^5\right)
+  = f_0 - \frac{1}{2}|f_0''|(x-x_0)^2 + \frac{f_0^{(3)}}{3!}(x-x_0)^3 + \frac{f_0^{(4)}}{4!}(x-x_0)^4 + O\!\left((x-x_0)^5\right)
 \end{equation}
 Nell'esponente $\lambda f(x)$ il termine quadratico $-\frac{1}{2}\lambda |f_0''|(x-x_0)^2$ fissa la larghezza caratteristica della regione dominante:
 \begin{equation}
@@ -447,62 +447,51 @@ Introduciamo la variabile adimensionale
 \begin{equation}
   z = \sqrt{|f_0''|\lambda}\,(x-x_0), \qquad \dd x = \frac{\dd z}{\sqrt{|f_0''|\lambda}}
 \end{equation}
-Poiché i contributi esterni a un intorno di $x_0$ sono esponenzialmente piccoli in $\lambda$ (trascurabili rispetto a qualunque potenza $\lambda^{-m}$), possiamo estendere gli estremi di integrazione a $(-\infty,+\infty)$. Sostituendo $(x-x_0)^m = (\lambda |f_0''|)^{-m/2} z^m$ in $\lambda f(x)$:
+Poich\'e i contributi esterni a un intorno di $x_0$ sono esponenzialmente piccoli in $\lambda$ (trascurabili rispetto a qualunque potenza $\lambda^{-m}$), possiamo estendere gli estremi di integrazione a $(-\infty,+\infty)$. Sostituendo $(x-x_0)^m = (\lambda |f_0''|)^{-m/2} z^m$ in $\lambda f(x)$:
 \begin{align}
   \lambda f(x)
   &= \lambda f_0 - \frac{z^2}{2}
-     + \frac{f_0'''}{3!\,|f_0''|^{3/2}}\,\lambda^{-1/2} z^3
-     + \frac{f_0^{(4)}}{4!\,(f_0'')^2}\,\lambda^{-1} z^4
+     + \frac{f_0^{(3)}}{3!\,|f_0''|^{3/2}}\,\lambda^{-1/2} z^3
+     + \frac{f_0^{(4)}}{4!\,|f_0''|^2}\,\lambda^{-1} z^4
      + O\!\left(\lambda^{-3/2}\right) \nonumber\\
-  &= \lambda f_0 - \frac{z^2}{2} + \frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + O\!\left(\lambda^{-3/2}\right)
+  &= \lambda f_0 - \frac{z^2}{2} + \frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \frac{D}{\lambda^{3/2}}z^5 + \lambda^{-2} R_\lambda(z)
 \end{align}
 dove abbiamo posto
 \begin{equation}
-  A = |f_0''|, \qquad B = \frac{f_0'''}{3!\,|f_0''|^{3/2}}, \qquad C = \frac{f_0^{(4)}}{4!\,(f_0'')^2}
+  B = \frac{f_0^{(3)}}{3!\,|f_0''|^{3/2}}, \qquad C = \frac{f_0^{(4)}}{4!\,|f_0''|^2}, \qquad D = \frac{f_0^{(5)}}{5!\,|f_0''|^{5/2}}
 \end{equation}
-L'integrale diventa dunque
+mentre $R_\lambda(z) = O(z^6)$ raccoglie i contributi di ordine superiore a partire da $z^6$ (incluso il termine in $f_0^{(6)}$). L'integrale diventa dunque
 \begin{equation}
-  I(\lambda) = \frac{\ee^{\lambda f_0}}{\sqrt{A\lambda}}
+  I(\lambda) = \frac{\ee^{\lambda f_0}}{\sqrt{|f_0''|\lambda}}
   \int_{-\infty}^{+\infty} \ee^{-z^2/2}
-  \exp\!\left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + O(\lambda^{-3/2})\right)\dd z
+  \exp\!\left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \frac{D}{\lambda^{3/2}}z^5 + \lambda^{-2} R_\lambda(z)\right)\dd z
 \end{equation}
 
-\subsubsection{Espansione del fattore non gaussiano e raccolta per potenze di $\lambda^{-1/2}$}
-Indichiamo con $u = \frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + O(\lambda^{-3/2})$ la parte non gaussiana dell'esponente. Espandendo $\ee^u = 1 + u + \frac{1}{2}u^2 + \cdots$:
+\subsubsection{Espansione dell'esponenziale e troncamento a $O(\lambda^{-1})$}
+Detto $u_\lambda(z) = \frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \frac{D}{\lambda^{3/2}}z^5 + \lambda^{-2} R_\lambda(z)$, espandiamo $\ee^{u_\lambda(z)} = 1 + u_\lambda(z) + \frac{1}{2!}u_\lambda(z)^2 + \frac{1}{3!}u_\lambda(z)^3 + \dots$ e raccogliamo per potenze di $\lambda^{-1/2}$:
 \begin{align}
-  \exp(u)
-  &= 1
-     + \left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \cdots\right)
-     + \frac{1}{2}\left(\frac{B}{\sqrt{\lambda}}z^3 + \frac{C}{\lambda}z^4 + \cdots\right)^2
-     + \cdots \nonumber\\
-  &= 1 + \frac{B}{\sqrt{\lambda}}z^3
-     + \frac{1}{\lambda}\!\left(Cz^4 + \frac{B^2}{2}z^6\right)
-     + O\!\left(\lambda^{-3/2}\right)
+  \exp\!\left(u_\lambda(z)\right)
+  &= 1 + \lambda^{-1/2}\,(B z^3)
+     + \lambda^{-1}\!\left(C z^4 + \frac{1}{2}B^2 z^6\right) \nonumber\\
+  &\quad + \lambda^{-3/2}\!\left(D z^5 + B C z^7 + \frac{1}{6}B^3 z^9\right)
+     + \lambda^{-2}\, S_\lambda(z)
 \end{align}
-È essenziale notare che la correzione a $\lambda^{-1}$ riceve due contributi: uno lineare da $C z^4$ (sviluppo di $f$ al quarto ordine) e uno quadratico da $\frac{B^2}{2} z^6$ (quadrato del termine cubico nell'esponenziale). I termini di ordine $\lambda^{-3/2}$ contengono solo potenze dispari di $z$ ($z^5, z^7, z^9$) e si annullano sotto integrazione gaussiana, per cui il termine successivo non nullo è $O(\lambda^{-2})$.
+dove $S_\lambda(z)$ raggruppa i termini di ordine $\lambda^{-2}$ e superiori (tra cui i contributi pari da $BDz^8$, $C^2 z^8$, $B^2 C z^{10}$, $B^4 z^{12}$ e dal termine $f_0^{(6)} z^6$).
 
-\subsubsection{Integrazione termine a termine}
-Moltiplicando per $\ee^{-z^2/2}$ e integrando su $\mathbb{R}$:
-\begin{align}
-  \int_{-\infty}^{+\infty} \ee^{-z^2/2} \exp(u)\,\dd z
-  &= \int_{-\infty}^{+\infty} \ee^{-z^2/2}\,\dd z
-     + \frac{B}{\sqrt{\lambda}}\int_{-\infty}^{+\infty} z^3\ee^{-z^2/2}\,\dd z \nonumber\\
-  &\quad + \frac{C}{\lambda}\int_{-\infty}^{+\infty} z^4\ee^{-z^2/2}\,\dd z
-     + \frac{B^2}{2\lambda}\int_{-\infty}^{+\infty} z^6\ee^{-z^2/2}\,\dd z
-     + O(\lambda^{-2}) \nonumber\\
-  &= \sqrt{2\pi}\left[1 + 0 + \frac{C}{\lambda}\avg{z^4} + \frac{B^2}{2\lambda}\avg{z^6} + O(\lambda^{-2})\right] \nonumber\\
-  &= \sqrt{2\pi}\left[1 + \frac{1}{\lambda}\!\left(3C + \frac{15}{2}B^2\right) + O(\lambda^{-2})\right]
-\end{align}
-Riesprimendo $A, B, C$ in termini delle derivate di $f$ in $x_0$:
+Dopo l'integrazione contro $\ee^{-z^2/2}\,\dd z$, i momenti dispari sono nulli per simmetria e i momenti pari $\avg{z^{2k}} = (2k-1)!!$ sono costanti $O(1)$ (in particolare $\avg{z^4} = 3$ e $\avg{z^6} = 15$), mentre il peso $\lambda^{-m/2}$ resta fuori. Pertanto:
 \begin{equation}
-  3C = 3\cdot \frac{f_0^{(4)}}{4!\,(f_0'')^2} = \frac{f_0^{(4)}}{8(f_0'')^2}, \qquad
-  \frac{15}{2}B^2 = \frac{15}{2}\cdot \frac{(f_0''')^2}{36\,|f_0''|^3} = \frac{5(f_0''')^2}{24|f_0''|^3}
+  \int_{-\infty}^{+\infty} \ee^{-z^2/2}\,\ee^{u_\lambda(z)}\,\dd z
+  = \sqrt{2\pi}\left[
+      1
+      + \lambda^{-1}\!\left(C\avg{z^4} + \frac{1}{2}B^2\avg{z^6}\right)
+      + O\!\left(\lambda^{-2}\right)
+    \right]
 \end{equation}
-Si ottiene così la formula di Laplace completa fino all'ordine $O(\lambda^{-1})$:
+Si ottiene cos\`i la formula di Laplace completa fino all'ordine $O(\lambda^{-1})$:
 \begin{equation}
   I(\lambda)
   = \sqrt{\frac{2\pi}{|f_0''|\lambda}}\,\ee^{\lambda f_0}
-    \left[1 + \frac{1}{\lambda}\!\left(\frac{f_0^{(4)}}{8(f_0'')^2} + \frac{5(f_0''')^2}{24|f_0''|^3}\right) + O(\lambda^{-2})\right]
+    \left[1 + \frac{1}{\lambda}\!\left(\frac{f_0^{(4)}}{8|f_0''|^2} + \frac{5(f_0^{(3)})^2}{24|f_0''|^3}\right) + O(\lambda^{-2})\right]
 \end{equation}
 
 \subsection{Approssimazione di Stirling e correzione $1/n$}
@@ -528,7 +517,7 @@ Valutate nel massimo $x_0 = 1$:
 Calcoliamo separatamente i due termini della correzione asintotica:
 \begin{equation}
   \frac{f_0^{(4)}}{8(f_0'')^2} = \frac{-6}{8(-1)^2} = -\frac{3}{4}, \qquad
-  \frac{5(f_0''')^2}{24|f_0''|^3} = \frac{5\cdot 2^2}{24\cdot 1^3} = \frac{20}{24} = \frac{5}{6}
+  \frac{5(f_0^{(3)})^2}{24|f_0''|^3} = \frac{5\cdot 2^2}{24\cdot 1^3} = \frac{20}{24} = \frac{5}{6}
 \end{equation}
 Sommando i due contributi:
 \begin{equation}
