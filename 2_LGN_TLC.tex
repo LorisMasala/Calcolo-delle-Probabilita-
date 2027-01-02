@@ -64,33 +64,44 @@ Per approfondire si veda il capitolo 13 di Matteo Marsili, \emph{Lectures on pro
 per una successione di variabili aleatorie $\{X_n\}_{n\ge 1}$ ad una variabile aleatoria (o costante) $X$.
 Per una successione di eventi $\{A_n\}_{n\ge 1}$, la scrittura $\{A_n\ \text{i.o.}\}$ (\emph{infinitely often}, «infinitamente spesso») indica il limite superiore insiemistico
 \begin{equation}
-  \{A_n\ \text{i.o.}\} = \limsup_{n\to\infty} A_n = \bigcap_{n=1}^{\infty} \bigcup_{m=n}^{\infty} A_m,
+  \{A_n\ \text{i.o.}\} = \limsup_{n\to\infty} A_n = \bigcap_{n=1}^{\infty} \bigcup_{m=n}^{\infty} A_m
 \end{equation}
 ossia l'insieme degli esiti $\omega$ che appartengono ad $A_n$ per infiniti indici $n$.
-
 \begin{itemize}
-  \item \textbf{Convergenza quasi certa (A.S. / almost surely)}, indicata con $X_n \xrightarrow{\mathrm{A.S.}} X$: la successione converge puntualmente a $X(\omega)$ per tutti gli $\omega \in \tilde{\Omega}$ tali che $P(\tilde{\Omega}) = 1$. Equivalentemente, per ogni $\varepsilon, \delta > 0$ esiste $N(\varepsilon, \delta)$ tale che
+  \item \textbf{Convergenza quasi certa (A.S. / almost surely)} indicata con $X_n \xrightarrow{\mathrm{A.S.}} X$:
+  $X_n(\omega)$ converge puntualmente a $X(\omega)$ per quasi tutti gli esiti $\omega$, cioè a meno di un evento di probabilità nulla:
   \begin{equation}
-    P(|X_n - X| < \varepsilon,\ \forall n > N(\varepsilon, \delta)) \ge 1 - \delta,
+    P\!\left(\{\omega : \lim_{n \to \infty} X_n(\omega) = X(\omega)\}\right) = 1
   \end{equation}
-  oppure, chiamando $A_n = \{\omega : |X_n(\omega) - X(\omega)| > \varepsilon\}$ gli eventi di deviazione,
+  che, con una notazione più compatta\footnote{%
+  Utilizzo la stessa notazione nei passaggi successivi.}, scriveremo come
   \begin{equation}
-    P(A_n\ \text{i.o.}) = 0.
+    P\!\left(\lim_{n \to \infty} |X_n - X| = 0\right) = 1
+  \end{equation}
+  Equivalentemente, per ogni $\varepsilon > 0$ l'evento $A_n(\varepsilon) = \{\omega : |X_n(\omega) - X(\omega)| > \varepsilon\}$ si verifica solo un numero finito di volte quasi certamente:
+  \begin{equation}
+    P\bigl(\{A_n(\varepsilon)\ \text{i.o.}\}\bigr) = P\!\left(\limsup_{n \to \infty} A_n(\varepsilon)\right) = 0
+  \end{equation}
+  Oppure, per ogni $\varepsilon, \delta > 0$ esiste $N(\varepsilon, \delta)$ tale che:
+  \begin{equation}
+    P\bigl(|X_n - X| < \varepsilon\ \forall n \ge N(\varepsilon, \delta)\bigr) \ge 1 - \delta
   \end{equation}
 
-  \item \textbf{Convergenza in probabilità (C.P.)}, indicata con $X_n \xrightarrow{\mathrm{C.P.}} X$:
+  \item \textbf{Convergenza in probabilità (C.P.)} indicata con $X_n \xrightarrow{\mathrm{C.P.}} X$:
+  per ogni $\varepsilon > 0$,
   \begin{equation}
-    \forall \varepsilon > 0, \qquad \lim_{n\to\infty} P(|X_n - X| > \varepsilon) = 0.
+    \lim_{n \to \infty} P(|X_n - X| > \varepsilon) = 0
   \end{equation}
 
-  \item \textbf{Convergenza in media quadratica (C.M.R.)}, indicata con $X_n \xrightarrow{\mathrm{C.M.R.}} X$:
+  \item \textbf{Convergenza in media quadratica (C.M.R. / convergence in mean square)} indicata con $X_n \xrightarrow{\mathrm{C.M.R.}} X$:
   \begin{equation}
-    \lim_{n\to\infty} \avg{(X_n - X)^2} = 0.
+    \lim_{n \to \infty} \avg{(X_n - X)^2} = 0
   \end{equation}
 
-  \item \textbf{Convergenza in distribuzione (C.D.)}, indicata con $X_n \xrightarrow{\mathrm{C.D.}} X$: per ogni funzione $f(x)$ continua e limitata,
+  \item \textbf{Convergenza in distribuzione (C.D.)} indicata con $X_n \xrightarrow{\mathrm{C.D.}} X$:
+  per ogni funzione $f(x)$ continua e limitata,
   \begin{equation}
-    \lim_{n\to\infty} \avg{f(X_n)} = \avg{f(X)}.
+    \lim_{n \to \infty} \avg{f(X_n)} = \avg{f(X)}
   \end{equation}
 \end{itemize}
 
@@ -112,9 +123,11 @@ Applicando il Lemma di Čebyšëv (Sezione~\ref{sec:cebysev}) alla variabile $Z_
 Passando al limite per $n\to\infty$, l'ipotesi $\lim_{n\to\infty}\avg{(X_n-X)^2}=0$ implica $\lim_{n\to\infty} P(|X_n-X|>\varepsilon)=0$.
 \end{proof}
 
-\begin{prop}[C.P. / C.M.R. $\implies$ C.D.]
-Sia $X_n \xrightarrow{\mathrm{C.P.}} X$ (oppure $X_n \xrightarrow{\mathrm{C.M.R.}} X$); allora $X_n \xrightarrow{\mathrm{C.D.}} X$. Inoltre, se $X_n \xrightarrow{\mathrm{C.D.}} c$ per una costante $c$, allora $X_n \xrightarrow{\mathrm{C.P.}} c$.
+\begin{prop}[C.P. $\implies$ C.D.]
+  Se $X_n \xrightarrow{\mathrm{C.P.}} X$, allora $X_n \xrightarrow{\mathrm{C.D.}} X$.
+  Inoltre, se $X_n \xrightarrow{\mathrm{C.D.}} c$ per una costante $c$, allora $X_n \xrightarrow{\mathrm{C.P.}} c$.
 \end{prop}
+
 
 \begin{oss}[Irreversibilità delle implicazioni]
 In generale \textbf{non} valgono i reciproci:
@@ -161,26 +174,26 @@ In generale \textbf{non} valgono i reciproci:
 
 \subsection{Lemma di Čebyšëv}\label{sec:cebysev}
 \begin{lem}[Lemma di Čebyšëv]
-Sia $Z$ una variabile aleatoria con momento secondo finito, $\avg{Z^2} < \infty$, e sia $a > 0$. Allora:
+Sia $Z$ una variabile aleatoria con momento secondo finito, $\avg{Z^2} < \infty$, e sia $\varepsilon > 0$. Allora:
 \begin{equation}
-  P(|Z| > a) \le \frac{\avg{Z^2}}{a^2}
+  P(|Z| > \varepsilon) \le \frac{\avg{Z^2}}{\varepsilon^2}
 \end{equation}
 \end{lem}
 
 \begin{proof}[Dimostrazione (caso continuo con densità $p(z) \ge 0$)]
-Sfruttando la non negatività dell'integrando e restringendo il dominio di integrazione a $\{|z| > a\}$:
+Sfruttando la non negatività dell'integrando e restringendo il dominio di integrazione a $\{|z| > \varepsilon\}$:
 \begin{equation}
   \avg{Z^2} = \int_{-\infty}^{+\infty} \dd z\, p(z)\, z^2
-  \ge \int_{|z| > a} \dd z\, p(z)\, z^2
-  \ge a^2 \int_{|z| > a} \dd z\, p(z)
-  = a^2 P(|Z| > a)
+  \ge \int_{|z| > \varepsilon} \dd z\, p(z)\, z^2
+  \ge \varepsilon^2 \int_{|z| > \varepsilon} \dd z\, p(z)
+  = \varepsilon^2 P(|Z| > \varepsilon)
 \end{equation}
-Dividendo per $a^2 > 0$ si ottiene la tesi.\footnote{%
+Dividendo per $\varepsilon^2 > 0$ si ottiene la tesi.\footnote{%
 Nel caso discreto l'integrale si sostituisce con la somma su $z$.}
 \end{proof}
 
 \paragraph{Forma centrata.}
-Sia $X$ una variabile aleatoria con media $\mu = \avg{X}$ e varianza $\sigma^2 = \avg{(X-\mu)^2} < \infty$. Ponendo $Z = X - \mu$ e $a = \varepsilon > 0$:
+Sia $X$ una variabile aleatoria con media $\mu = \avg{X}$ e varianza $\sigma^2 = \avg{(X-\mu)^2} < \infty$. Ponendo $Z = X - \mu$ e $ \varepsilon > 0$:
 \begin{equation}
   P(|X - \mu| > \varepsilon) \le \frac{\avg{(X-\mu)^2}}{\varepsilon^2} = \frac{\sigma^2}{\varepsilon^2}
 \end{equation}
